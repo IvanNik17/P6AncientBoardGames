@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class gridtest : MonoBehaviour
@@ -16,4 +17,6 @@ public GridTestInput gridInput;
 
         if (gridInput.GetPlacementInput()) Instantiate(bloackPrefab, cube.transform.position, Quaternion.identity);
     }
+
+    
 }

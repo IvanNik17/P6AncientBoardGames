@@ -46,6 +46,11 @@ public class GridCell : MonoBehaviour
         return new Vector2Int(posX, posY);
     }
     
+    private void OnTriggerEnter(Collider collision)
+    {
+        collision.transform.parent = this.transform;
+    }
+    
     private void OnMouseEnter()
     {
         highlight.SetActive(true);

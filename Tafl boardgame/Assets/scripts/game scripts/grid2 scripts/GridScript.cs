@@ -1,4 +1,5 @@
 using System;
+using UnityEditor.Analytics;
 using UnityEngine;
 
 public class GridScript : MonoBehaviour
@@ -31,7 +32,7 @@ public class GridScript : MonoBehaviour
         }
     }
 
-    public void PlaceGamePiece(int x_position, int y_position, GameObject Prefab)
+    public void PlaceGamePiece(int x_position, int y_position, GameObject Prefab, String type)
     {
         if (x_position >= 0 && x_position < 12 && y_position >= 0 && y_position < 12)
         {
@@ -39,8 +40,10 @@ public class GridScript : MonoBehaviour
                 y_position * gridspacesize);
             GameObject gamePiece = Instantiate(Prefab, position, Quaternion.identity);
             gamePiece.gameObject.name = Prefab.ToString() + "(x" + x_position + ", Y" + y_position + ")";
-            gamePiece.transform.parent = PiecesParent;
+            //gamePiece.transform.parent = PiecesParent;
             gameGrid[x_position,y_position].GetComponent<GridCell>().SetObjectInThisSpace(Prefab);
+            GameManager.Instance.PieceList.Add(new TaflPiece(gamePiece, type, gamePiece.gameObject.name,x_position,y_position));
         }
     }
+    
 }

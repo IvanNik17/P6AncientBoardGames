@@ -1,7 +1,26 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.VisualScripting;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+[Serializable]
+public class TaflPiece
+{
+    public GameObject Piece;
+    public string type, name;
+    public int X, Y;
+
+    public TaflPiece(GameObject piece,string Type,String Name, int x, int y)
+    {
+        Piece = piece;
+        type = Type;
+        name = Name;
+        X = x;
+        Y = y;
+    }
+}
 
 public class GameManager : MonoBehaviour
 {
@@ -10,6 +29,8 @@ public class GameManager : MonoBehaviour
     public GridScript gridScript;
     public SpawnPieces spawnPieces;
 
+    public List<TaflPiece> PieceList= new List<TaflPiece>();
+    
     private void Awake()
     {
         if (Instance == null)
@@ -42,6 +63,10 @@ public class GameManager : MonoBehaviour
                 break;
             case GameState.SpawnPieces:
                 spawnPieces.RunSpawn();
+                foreach (var TaflPece in PieceList)
+                {
+                    Debug.Log(TaflPece.name+" Is in square (X"+TaflPece.X.ToString()+",Y"+TaflPece.Y.ToString()+")");
+                }
                 break;
             case GameState.Player1Turn:
                 // Handle Player 1 turn logic
@@ -54,6 +79,7 @@ public class GameManager : MonoBehaviour
         }
     }
 }
+
 
 public enum GameState
 {
