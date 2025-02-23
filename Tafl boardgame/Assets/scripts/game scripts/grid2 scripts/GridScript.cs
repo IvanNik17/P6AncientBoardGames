@@ -4,16 +4,29 @@ using UnityEngine;
 
 public class GridScript : MonoBehaviour
 {
-    //public static GridScript instance;
+    public static GridScript instance;
     private int length = 11;
     private int width = 11;
     public float gridspacesize = 1f;
 
     [SerializeField] private GameObject Tile;
-    private GameObject[,] gameGrid;
+    public GameObject[,] gameGrid;
     [SerializeField] private Transform PiecesParent;
 
+    private void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
 
+        DontDestroyOnLoad(gameObject);
+    }
 
     //uses forlops to instaciates gridcells based the specified length and width
     public void CreateGrid()
@@ -41,9 +54,20 @@ public class GridScript : MonoBehaviour
             GameObject gamePiece = Instantiate(Prefab, position, Quaternion.identity);
             gamePiece.gameObject.name = Prefab.ToString() + "(x" + x_position + ", Y" + y_position + ")";
             //gamePiece.transform.parent = PiecesParent;
-            gameGrid[x_position,y_position].GetComponent<GridCell>().SetObjectInThisSpace(Prefab);
+            gameGrid[x_position,y_position].GetComponent<GridCell>().SetObjectInThisSpace(gamePiece);
             GameManager.Instance.PieceList.Add(new TaflPiece(gamePiece, type, gamePiece.gameObject.name,x_position,y_position));
         }
+    }
+
+    public GameObject GetPieceAt(int x, int y)
+    {
+        if (x >= 0 && x < length && y >= 0 && y < width)
+        {
+            GridCell cell = gameGrid[x, y].GetComponent<GridCell>();
+            return cell != null ? cell.objectinThisGridSpace : null;
+        }
+
+        return null;
     }
     
 }

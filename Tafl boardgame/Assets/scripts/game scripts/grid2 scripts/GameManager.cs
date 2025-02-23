@@ -65,7 +65,7 @@ public class GameManager : MonoBehaviour
                 spawnPieces.RunSpawn();
                 foreach (var TaflPece in PieceList)
                 {
-                    Debug.Log(TaflPece.name+" Is in square (X"+TaflPece.X.ToString()+",Y"+TaflPece.Y.ToString()+")");
+                    //Debug.Log(TaflPece.name+" Is in square (X"+TaflPece.X.ToString()+",Y"+TaflPece.Y.ToString()+")");
                 }
                 break;
             case GameState.Player1Turn:

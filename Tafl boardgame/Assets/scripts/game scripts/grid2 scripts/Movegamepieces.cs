@@ -7,6 +7,7 @@ public class Movegamepieces : MonoBehaviour
     public InputAction  InteractAction;
     [SerializeField] private GameObject InterActionPiece;
     private List<GameObject> MoveRange=new List<GameObject>();
+    public GridScript gridScript;
     private void OnEnable()
     {
         InteractAction = new InputAction (binding: "<Mouse>/leftButton");
@@ -27,31 +28,40 @@ public class Movegamepieces : MonoBehaviour
         RaycastHit hit;
         if (Physics.Raycast(ray, out hit))
         {
-            if (InterActionPiece == null)
+           
+            if (hit.collider.CompareTag("tile"))
             {
-                if (hit.collider.CompareTag("Piece"))
+                GridCell TargetCell = hit.collider.gameObject.GetComponent<GridCell>();
+                //Debug.Log(hit.collider.gameObject.name);
+                if (TargetCell.objectinThisGridSpace!=null)
                 {
-                    Debug.Log(hit.collider.gameObject.name);
-                    InterActionPiece = hit.collider.gameObject;
+                    InterActionPiece =TargetCell.objectinThisGridSpace.gameObject;
                     HighlightMoveRange();
+                    Debug.Log(TargetCell.objectinThisGridSpace.name);
                 }
-            }
-
-            if (InterActionPiece != null)
-            {
-                GameObject clickedObject = hit.collider.gameObject;
-                if (MoveRange.Contains(clickedObject))
+                
+                if (InterActionPiece != null&&TargetCell.objectinThisGridSpace==null)
                 {
-                    InterActionPiece.transform.position = clickedObject.transform.position;
-                    RemoveHighlight();
-                    GridCell TargetCell = clickedObject.GetComponent<GridCell>();
-                    UpdatePosition(InterActionPiece,TargetCell.GetPosition());
+                    GameObject clickedObject = hit.collider.gameObject;
+                    if (MoveRange.Contains(clickedObject))
+                    {
+                        InterActionPiece.transform.position = clickedObject.transform.position;
+                        RemoveHighlight();
+                        //GridCell TargetCell = clickedObject.GetComponent<GridCell>();
+                        UpdatePosition(InterActionPiece,TargetCell.GetPosition());
+                        InterActionPiece.transform.SetParent(clickedObject.transform);
+                        clickedObject.GetComponent<GridCell>().objectinThisGridSpace = InterActionPiece;
+                        MoveRange.Clear();
+                        InterActionPiece.GetComponent<KillScript>().CheckForValidKill();
+                        InterActionPiece = null;
+                        
 
-                    InterActionPiece = null;
-                    MoveRange.Clear();
-
+                    }
                 }
+                  
             }
+            
+         
          
         }
     }
@@ -77,20 +87,37 @@ public class Movegamepieces : MonoBehaviour
     }
     private void HighlightMoveRange()
     {
+        RemoveHighlight();
         MoveRange.Clear();
-        if (InterActionPiece.transform != null)
+        if (InterActionPiece == null) return;
+
+        GridCell currentCell = InterActionPiece.GetComponentInParent<GridCell>();
+        if (currentCell == null) return;
+
+        Vector2Int piecePosition = currentCell.GetPosition();
+
+        // Check movement in four directions: Up, Down, Left, Right
+        checkDirection(piecePosition, 1, 0);  // Right
+        checkDirection(piecePosition, -1, 0); // Left
+        checkDirection(piecePosition, 0, 1);  // Up
+        checkDirection(piecePosition, 0, -1); // Down
+    }
+
+    private void checkDirection(Vector2Int startPos, int XDir, int YDir)
+    {
+        int x = startPos.x + XDir;
+        int y = startPos.y + YDir;
+
+        while (x>= 0 && x < 11 && y >= 0 && y < 11)
         {
-            Collider[] colliders = Physics.OverlapSphere(InterActionPiece.transform.position, 1f);
-            foreach (Collider collider in colliders)
-            {
-                GameObject obj = collider.gameObject;
-                if (obj.GetComponent<GridCell>() != null)
-                {
-                    obj.GetComponent<GridCell>().set_move_highlight();
-                    MoveRange.Add(obj);
-                    Debug.Log("Added to MoveRange: " + obj.name);
-                }
-            }
+            GameObject targetTile = gridScript.gameGrid[x, y];
+            if(!targetTile.GetComponent<GridCell>().Walkable())
+                break;
+            targetTile.GetComponent<GridCell>().set_move_highlight();
+            MoveRange.Add(targetTile);
+            x += XDir;
+            y += YDir;
         }
     }
+    
 }

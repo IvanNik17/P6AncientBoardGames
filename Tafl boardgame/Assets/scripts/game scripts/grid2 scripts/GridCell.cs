@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class GridCell : MonoBehaviour
@@ -19,6 +20,7 @@ public class GridCell : MonoBehaviour
     public void SetObjectInThisSpace(GameObject Object)
     {
         objectinThisGridSpace = Object;
+        Object.transform.parent = this.transform;
     }
     public void set_move_highlight()
     {
@@ -28,7 +30,8 @@ public class GridCell : MonoBehaviour
         spriteRenderer.color = Color.green;
         
     }
-    
+
+
     public void unset_move_highlight()
     {
         move_highligt.SetActive(false);
@@ -49,8 +52,14 @@ public class GridCell : MonoBehaviour
     private void OnTriggerEnter(Collider collision)
     {
         collision.transform.parent = this.transform;
+        objectinThisGridSpace = collision.gameObject;
     }
-    
+
+    private void OnTriggerExit(Collider other)
+    {
+        objectinThisGridSpace = null;
+    }
+
     private void OnMouseEnter()
     {
         highlight.SetActive(true);

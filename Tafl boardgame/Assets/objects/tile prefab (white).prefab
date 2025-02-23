@@ -100,7 +100,7 @@ GameObject:
   - component: {fileID: 3245051825795488840}
   m_Layer: 0
   m_Name: tile prefab (white)
-  m_TagString: Untagged
+  m_TagString: tile
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
