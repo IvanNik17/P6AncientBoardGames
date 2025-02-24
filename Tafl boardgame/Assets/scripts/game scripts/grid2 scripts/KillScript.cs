@@ -2,11 +2,13 @@ using UnityEngine;
 
 public class KillScript : MonoBehaviour
 {
-   public enum Team {White, Black}
+   //public enum Team {White, Black}
 
    public bool IsKing = false;
    
-   public Team pieceTeam;
+   
+   
+   public GameManager.Team pieceTeam;
 
    
    
@@ -19,11 +21,10 @@ public class KillScript : MonoBehaviour
       Vector2Int pos = currentCell.GetPosition();
       int[][] directions =
       {
-        new []{ 1, 0 }, new []{ -1, 0 }, new []{ 0, 1 }, new []{ 0, -1 }, 
-        new []{ 1, 1 }, new []{ -1, -1 }, new []{ 1, -1 }, new []{ -1, 1 }
+        new []{ 1, 0 }, new []{ -1, 0 }, new []{ 0, 1 }, new []{ 0, -1 }
       };
 
-      Debug.Log("this piece is checking if it can kill something");
+      //Debug.Log("this piece is checking if it can kill something");
       foreach (var dir in directions)
       {
          int x = pos.x + dir[0];
@@ -31,13 +32,17 @@ public class KillScript : MonoBehaviour
          GameObject adjacentPiece = GridScript.instance.GetPieceAt(x, y);
          if (adjacentPiece != null)
          {
-            KillScript killScript = adjacentPiece.GetComponent<KillScript>();
-            if (killScript != null)
+            if (adjacentPiece.GetComponent<KillScript>().pieceTeam!=pieceTeam)
             {
-               //Debug.Log("This piece is part of the "+ killScript.pieceTeam + " team");
-               killScript.KillCheck();
+               KillScript killScript = adjacentPiece.GetComponent<KillScript>();
+               if (killScript != null)
+               {
+                  //Debug.Log("This piece is part of the "+ killScript.pieceTeam + " team");
+                  killScript.KillCheck();
                
+               }
             }
+       
          }
       }
 
@@ -60,9 +65,7 @@ public class KillScript : MonoBehaviour
       
       Vector2Int pos = currentCell.GetPosition();
       return CheckPositions(pos, 1, 0) ||
-             CheckPositions(pos, 0, 1) ||
-             CheckPositions(pos, 1, 1) ||
-             CheckPositions(pos, -1,1);
+             CheckPositions(pos, 0, 1);
    }
    
    private bool CheckPositions(Vector2Int startPos, int xDir, int yDir)

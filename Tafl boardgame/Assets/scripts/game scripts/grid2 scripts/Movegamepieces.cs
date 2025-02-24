@@ -8,6 +8,8 @@ public class Movegamepieces : MonoBehaviour
     [SerializeField] private GameObject InterActionPiece;
     private List<GameObject> MoveRange=new List<GameObject>();
     public GridScript gridScript;
+    
+    GridCell PreviousCell = null;
     private void OnEnable()
     {
         InteractAction = new InputAction (binding: "<Mouse>/leftButton");
@@ -31,13 +33,22 @@ public class Movegamepieces : MonoBehaviour
            
             if (hit.collider.CompareTag("tile"))
             {
+                
                 GridCell TargetCell = hit.collider.gameObject.GetComponent<GridCell>();
                 //Debug.Log(hit.collider.gameObject.name);
                 if (TargetCell.objectinThisGridSpace!=null)
                 {
                     InterActionPiece =TargetCell.objectinThisGridSpace.gameObject;
-                    HighlightMoveRange();
-                    Debug.Log(TargetCell.objectinThisGridSpace.name);
+                    if (InterActionPiece.GetComponent<KillScript>().pieceTeam == GameManager.Instance.CurrentTurn)
+                    {
+                        HighlightMoveRange();
+                        //Debug.Log(TargetCell.objectinThisGridSpace.name);
+                        PreviousCell = TargetCell;
+                    }
+                    else
+                    {
+                        InteractAction = null;
+                    }
                 }
                 
                 if (InterActionPiece != null&&TargetCell.objectinThisGridSpace==null)
@@ -53,8 +64,11 @@ public class Movegamepieces : MonoBehaviour
                         clickedObject.GetComponent<GridCell>().objectinThisGridSpace = InterActionPiece;
                         MoveRange.Clear();
                         InterActionPiece.GetComponent<KillScript>().CheckForValidKill();
+                        CheckWhiteWin(clickedObject.GetComponent<GridCell>(),InterActionPiece.GetComponent<KillScript>());
+                        PreviousCell.objectinThisGridSpace = null;
                         InterActionPiece = null;
-                        
+                        GameManager.Instance.ChangeTurn();
+
 
                     }
                 }
@@ -66,6 +80,15 @@ public class Movegamepieces : MonoBehaviour
         }
     }
 
+
+    private void CheckWhiteWin(GridCell cell, KillScript team)
+    {
+        if (cell.isGoal&&team.IsKing)
+        {
+            GameManager.Instance.ChangeState(GameState.WhiteWin);
+        }
+    }
+    
     private void UpdatePosition(GameObject piece, Vector2Int newPos)
     {
         foreach (TaflPiece GamePiece in GameManager.Instance.PieceList)

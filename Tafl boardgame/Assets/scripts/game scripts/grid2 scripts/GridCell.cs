@@ -8,6 +8,8 @@ public class GridCell : MonoBehaviour
     protected int posX;
     protected int posY;
 
+    public bool isGoal = false;
+    
     public bool Is_corner;
     public bool with_in_reach;
     //saves a reference to the gameobject that gets placed on this cell
@@ -49,16 +51,7 @@ public class GridCell : MonoBehaviour
         return new Vector2Int(posX, posY);
     }
     
-    private void OnTriggerEnter(Collider collision)
-    {
-        collision.transform.parent = this.transform;
-        objectinThisGridSpace = collision.gameObject;
-    }
-
-    private void OnTriggerExit(Collider other)
-    {
-        objectinThisGridSpace = null;
-    }
+   
 
     private void OnMouseEnter()
     {

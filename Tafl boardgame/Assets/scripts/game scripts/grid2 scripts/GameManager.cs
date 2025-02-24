@@ -11,7 +11,7 @@ public class TaflPiece
     public GameObject Piece;
     public string type, name;
     public int X, Y;
-
+   
     public TaflPiece(GameObject piece,string Type,String Name, int x, int y)
     {
         Piece = piece;
@@ -28,8 +28,12 @@ public class GameManager : MonoBehaviour
     public GameState GameState;
     public GridScript gridScript;
     public SpawnPieces spawnPieces;
-
+    private int turnCount = 0;
     public List<TaflPiece> PieceList= new List<TaflPiece>();
+    
+    public enum Team {White, Black}
+
+    public Team CurrentTurn;
     
     private void Awake()
     {
@@ -67,17 +71,46 @@ public class GameManager : MonoBehaviour
                 {
                     //Debug.Log(TaflPece.name+" Is in square (X"+TaflPece.X.ToString()+",Y"+TaflPece.Y.ToString()+")");
                 }
+                ChangeState(GameState.Player1Turn);
                 break;
             case GameState.Player1Turn:
                 // Handle Player 1 turn logic
+                CurrentTurn = Team.Black;
+                Debug.Log("Blacks turn");
                 break;
             case GameState.Player2Turn:
+                CurrentTurn = Team.White;
                 // Handle Player 2 turn logic
+                Debug.Log("Whites turn");
+                break;
+            case GameState.WhiteWin:
+                Debug.Log("White Wins");
+                break;
+            case GameState.BlackWin:
+                Debug.Log("Black wins");
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(newState), newState, null);
         }
     }
+    
+    public void ChangeTurn()
+    {
+        
+        switch (GameState)
+        {
+            case GameState.Player1Turn:
+                ChangeState(GameState.Player2Turn);
+                break;
+                
+            case GameState.Player2Turn:
+                ChangeState(GameState.Player1Turn);
+                break;
+        }
+
+        turnCount++;
+    }
+    
 }
 
 
@@ -86,5 +119,7 @@ public enum GameState
     GenerateGrid,
     Player1Turn,
     Player2Turn,
-    SpawnPieces
+    SpawnPieces,
+    WhiteWin,
+    BlackWin
 }

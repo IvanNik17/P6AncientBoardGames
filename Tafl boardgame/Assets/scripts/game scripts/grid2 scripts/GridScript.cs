@@ -41,6 +41,11 @@ public class GridScript : MonoBehaviour
                 gameGrid[x, y].GetComponent<GridCell>().setPosition(x, y);
                 gameGrid[x, y].transform.parent = transform;
                 gameGrid[x, y].gameObject.name = "grid space(x" + x.ToString() + ", Y" + y.ToString() + ")";
+                if ((x == 0 && y == 0) || (x == 0 && y == length - 1) || (x == width - 1 && y == length - 1) ||
+                    (x == width - 1 && y == 0))
+                {
+                    gameGrid[x, y].GetComponent<GridCell>().isGoal = true;
+                }
             }
         }
     }
