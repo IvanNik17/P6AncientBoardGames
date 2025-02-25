@@ -107,5 +107,12 @@ public class GridScript : MonoBehaviour
             }
         }
     }
-    
+
+    public void RemoveBoard()
+    {
+        foreach (var tile in gameGrid)
+        {
+            Destroy(tile);
+        }
+    }
 }

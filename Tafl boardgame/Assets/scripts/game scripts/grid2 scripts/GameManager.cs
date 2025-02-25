@@ -31,12 +31,15 @@ public class GameManager : MonoBehaviour
     private int turnCount = 0;
     public List<TaflPiece> PieceList= new List<TaflPiece>();
     
+    public event Action<GameState> OnGameStateChanged;
+    
     public enum Team {White, Black}
 
     public Team CurrentTurn;
     
     private void Awake()
     {
+        Debug.Log("Game Manager Activated");
         if (Instance == null)
         {
             Instance = this;
@@ -59,6 +62,8 @@ public class GameManager : MonoBehaviour
     {
         GameState = newState;
 
+        OnGameStateChanged?.Invoke(newState);
+        
         switch (newState)
         {
             case GameState.GenerateGrid:
@@ -76,18 +81,24 @@ public class GameManager : MonoBehaviour
             case GameState.Player1Turn:
                 // Handle Player 1 turn logic
                 CurrentTurn = Team.Black;
-                Debug.Log("Blacks turn");
+                //Debug.Log("Blacks turn");
                 break;
             case GameState.Player2Turn:
                 CurrentTurn = Team.White;
                 // Handle Player 2 turn logic
-                Debug.Log("Whites turn");
+                //Debug.Log("Whites turn");
                 break;
             case GameState.WhiteWin:
-                Debug.Log("White Wins");
+                //Debug.Log("White Wins");
                 break;
             case GameState.BlackWin:
-                Debug.Log("Black wins");
+                //Debug.Log("Black wins");
+                break;
+            case GameState.BoardRest:
+                GridScript.instance.RemoveBoard();
+                turnCount = 0;
+                PieceList.Clear();
+                ChangeState(GameState.GenerateGrid);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(newState), newState, null);
@@ -121,5 +132,6 @@ public enum GameState
     Player2Turn,
     SpawnPieces,
     WhiteWin,
-    BlackWin
+    BlackWin,
+    BoardRest
 }
