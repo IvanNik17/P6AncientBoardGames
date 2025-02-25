@@ -15,7 +15,7 @@ public class KillScript : MonoBehaviour
    [SerializeField]private GridCell currentCell;
 
 
-   public void CheckForValidKill()
+   /*public void CheckForValidKill()
    {
       currentCell=GetComponentInParent<GridCell>();
       Vector2Int pos = currentCell.GetPosition();
@@ -46,29 +46,120 @@ public class KillScript : MonoBehaviour
          }
       }
 
-   }
+   }*/
    
    public void KillCheck()
    {
-      Debug.Log("CheckIfFlanked returns "+ CheckIfFlanked());
       //Debug.Log("Checking if this should be killed");
-      if (IsKing==false && CheckIfFlanked()==true)
+      
+         currentCell = GetComponentInParent<GridCell>();
+         Vector2Int pos = currentCell.GetPosition();
+
+         int[][] directions =
+         {
+            new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 }
+         };
+         foreach (var dir in directions)
+         {
+            int x = pos.x + dir[0];
+            int y = pos.y + dir[1];
+            if (IsValidGridPos(x, y))
+            {
+               GameObject adjacentPiece = GridScript.instance.GetPieceAt(x, y);
+            
+               if (adjacentPiece != null)
+               {
+                  KillScript adjacentKillScript = adjacentPiece.GetComponent<KillScript>();
+                  if (adjacentKillScript != null && adjacentKillScript.pieceTeam != pieceTeam && !adjacentKillScript.IsKing)
+                  {
+                     Vector2Int TargetPos = adjacentPiece.GetComponentInParent<GridCell>().GetPosition();
+                     int oppositeX = TargetPos.x + dir[0];
+                     int oppositeY = TargetPos.y + dir[1];
+
+                     if (IsValidGridPos(oppositeX, oppositeY))
+                     {
+                        GameObject oppositePiece = GridScript.instance.GetPieceAt(oppositeX, oppositeY);
+
+                        if (oppositePiece != null)
+                        {
+                           KillScript oppositeKillScript = oppositePiece.GetComponent<KillScript>();
+                           if (oppositeKillScript.pieceTeam == pieceTeam)
+                           {
+                              removePiece(adjacentPiece);
+                              Destroy(adjacentPiece);
+                           }
+                        }
+
+                        if (GridScript.instance.GetGridPosition(oppositeX, oppositeY).isKingOnly)
+                        {
+                           removePiece(adjacentPiece);
+                           Destroy(adjacentPiece);
+                        }
+                     }
+                     //if(IsKing){}
+                   
+                  }
+
+                  if (adjacentKillScript != null && adjacentKillScript.pieceTeam != pieceTeam &&
+                      adjacentKillScript.IsKing)
+                  {
+                     BlackWinCheck(adjacentPiece);
+                  }
+               }
+            }
+            
+         }
+      
+   }
+
+   public void BlackWinCheck(GameObject KingPiece)
+   {
+      GridCell KingCell = KingPiece.GetComponentInParent<GridCell>();
+      Vector2Int KingPos = KingCell.GetPosition();
+      int[][] directions =
       {
-         Debug.Log("this piece should die");
-         Destroy(this.gameObject);
+         new[] { 1, 0 }, new[] { -1, 0 }, new[] { 0, 1 }, new[] { 0, -1 }
+      };
+      int BlackPiecesAroundKing = 0;
+      foreach (var dir in directions)
+      {
+         int x = KingPos.x + dir[0];
+         int y = KingPos.y + dir[1];
+         if (IsValidGridPos(x, y))
+         {
+            GameObject adjacentPiece = GridScript.instance.GetPieceAt(x, y);
+            if (adjacentPiece!=null)
+            {
+               if (adjacentPiece.GetComponent<KillScript>().pieceTeam==GameManager.Team.Black)
+               {
+                  BlackPiecesAroundKing++;
+               }
+            }
+         }
+
+         if (!IsValidGridPos(x,y))
+         {
+            BlackPiecesAroundKing++;
+         }
+
+      }
+
+      if (BlackPiecesAroundKing == 4)
+      {
+         GameManager.Instance.ChangeState(GameState.BlackWin);
       }
    }
    
-   private bool CheckIfFlanked()
+   /*private bool CheckIfFlanked()
    {
       currentCell = GetComponentInParent<GridCell>();
       
       Vector2Int pos = currentCell.GetPosition();
       return CheckPositions(pos, 1, 0) ||
              CheckPositions(pos, 0, 1);
-   }
+   }*/
    
-   private bool CheckPositions(Vector2Int startPos, int xDir, int yDir)
+   /*private bool CheckPositions(Vector2Int startPos, int xDir, int yDir)
    {
       int x1 = startPos.x + xDir;
       int y1 = startPos.y + yDir;
@@ -90,7 +181,7 @@ public class KillScript : MonoBehaviour
       }
 
       return false;
-   }
+   }*/
    
    //this prevents the script from checking outside the grid when on the edge of 
    //the grid
@@ -99,4 +190,10 @@ public class KillScript : MonoBehaviour
       return x>= 0 && x < 11 && y >= 0 && y < 11;
    }
   
+   
+   private void removePiece(GameObject piece)
+   {
+      GameManager.Instance.PieceList.RemoveAll(GamePiece => GamePiece.Piece == piece);
+   }
+   
 }

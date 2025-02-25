@@ -7,6 +7,8 @@ public class GridCell : MonoBehaviour
     public GameObject move_highligt;
     protected int posX;
     protected int posY;
+    public bool isKingOnly;
+    
 
     public bool isGoal = false;
     

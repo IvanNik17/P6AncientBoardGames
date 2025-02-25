@@ -63,7 +63,7 @@ public class Movegamepieces : MonoBehaviour
                         InterActionPiece.transform.SetParent(clickedObject.transform);
                         clickedObject.GetComponent<GridCell>().objectinThisGridSpace = InterActionPiece;
                         MoveRange.Clear();
-                        InterActionPiece.GetComponent<KillScript>().CheckForValidKill();
+                        InterActionPiece.GetComponent<KillScript>().KillCheck();
                         CheckWhiteWin(clickedObject.GetComponent<GridCell>(),InterActionPiece.GetComponent<KillScript>());
                         PreviousCell.objectinThisGridSpace = null;
                         InterActionPiece = null;
@@ -135,6 +135,8 @@ public class Movegamepieces : MonoBehaviour
         {
             GameObject targetTile = gridScript.gameGrid[x, y];
             if(!targetTile.GetComponent<GridCell>().Walkable())
+                break;
+            if(!InterActionPiece.GetComponent<KillScript>().IsKing && targetTile.GetComponent<GridCell>().isKingOnly)
                 break;
             targetTile.GetComponent<GridCell>().set_move_highlight();
             MoveRange.Add(targetTile);

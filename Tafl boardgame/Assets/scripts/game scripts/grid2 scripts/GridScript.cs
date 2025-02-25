@@ -10,6 +10,7 @@ public class GridScript : MonoBehaviour
     public float gridspacesize = 1f;
 
     [SerializeField] private GameObject Tile;
+    [SerializeField] private Material kingOnlyMaterial;
     public GameObject[,] gameGrid;
     [SerializeField] private Transform PiecesParent;
 
@@ -45,6 +46,8 @@ public class GridScript : MonoBehaviour
                     (x == width - 1 && y == 0))
                 {
                     gameGrid[x, y].GetComponent<GridCell>().isGoal = true;
+                    gameGrid[x, y].GetComponent<GridCell>().isKingOnly = true;
+                    ChangeMaterial(x,y);
                 }
             }
         }
@@ -61,6 +64,11 @@ public class GridScript : MonoBehaviour
             //gamePiece.transform.parent = PiecesParent;
             gameGrid[x_position,y_position].GetComponent<GridCell>().SetObjectInThisSpace(gamePiece);
             GameManager.Instance.PieceList.Add(new TaflPiece(gamePiece, type, gamePiece.gameObject.name,x_position,y_position));
+            if (Prefab.gameObject.name=="King Piece")
+            {
+                gameGrid[x_position,y_position].GetComponent<GridCell>().isKingOnly=true;
+                ChangeMaterial(x_position,y_position);
+            }
         }
     }
 
@@ -73,6 +81,31 @@ public class GridScript : MonoBehaviour
         }
 
         return null;
+    }
+
+    public GridCell GetGridPosition(int x, int y)
+    {
+        if (x >= 0 && x < length && y >= 0 && y < width)
+        {
+            GridCell cell = gameGrid[x, y].GetComponent<GridCell>();
+            return cell;
+        }
+
+        return null;
+    }
+    
+    private void ChangeMaterial(int x, int y)
+    {
+        
+        Transform planeChild = gameGrid[x, y].transform.Find("Plane"); // Ensure "Plane" is the correct name
+        if (planeChild != null)
+        {
+            Renderer planeRenderer = planeChild.GetComponent<Renderer>();
+            if (planeRenderer != null && kingOnlyMaterial != null)
+            {
+                planeRenderer.material = kingOnlyMaterial;
+            }
+        }
     }
     
 }

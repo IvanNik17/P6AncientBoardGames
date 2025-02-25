@@ -138,6 +138,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   highlight: {fileID: 76392536996666738}
   move_highligt: {fileID: 1205684205790447958}
+  isKingOnly: 0
+  isGoal: 0
   Is_corner: 0
   with_in_reach: 0
   objectinThisGridSpace: {fileID: 0}
@@ -314,7 +316,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4611e91148678ec4e8240a368757ccda, type: 2}
+  - {fileID: 2100000, guid: c5952f5c5ab59fd458950cb49049f4f0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
