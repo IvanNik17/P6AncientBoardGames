@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -20,6 +21,17 @@ public class TaflPiece
         X = x;
         Y = y;
     }
+    
+    public override string ToString()
+    {
+        // Shorten piece names
+        string shortName;
+        if (name.ToLower().Contains("king")) shortName = "WK";
+        else if (type.ToLower() == "white") shortName = "W";
+        else shortName = "B";
+
+        return $"{shortName} at ({X},{Y})";
+    }
 }
 
 public class GameManager : MonoBehaviour
@@ -30,6 +42,7 @@ public class GameManager : MonoBehaviour
     public SpawnPieces spawnPieces;
     private int turnCount = 0;
     public List<TaflPiece> PieceList= new List<TaflPiece>();
+    public bool UseLLM = false;
     
     public event Action<GameState> OnGameStateChanged;
     
@@ -107,6 +120,7 @@ public class GameManager : MonoBehaviour
     
     public void ChangeTurn()
     {
+        string boardStateBefore = GetBoardStateAsString();
         
         switch (GameState)
         {
@@ -120,6 +134,27 @@ public class GameManager : MonoBehaviour
         }
 
         turnCount++;
+        
+        // Board state AFTER the move
+        string boardStateAfter = GetBoardStateAsString();
+
+        string turnColor = "Black";
+
+        turnColor = turnCount % 2 == 0 ? "White" : "Black";
+        
+        // Trigger AI commentary
+        if (AIBot.Instance != null && UseLLM)
+        {
+            AIBot.Instance.GenerateCommentary(boardStateBefore, boardStateAfter, turnColor);
+        }
+    }
+    
+    public string GetBoardStateAsString()
+    {
+        return string.Join("\n", PieceList
+            .OrderBy(piece => piece.Y)  // Optional: sort by position for clarity
+            .ThenBy(piece => piece.X)
+            .Select(piece => piece.ToString()));
     }
     
 }

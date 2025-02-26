@@ -1,30 +1,41 @@
 using UnityEngine;
 using LLMUnity;
-using NotImplementedException = System.NotImplementedException;
 
 public class AIBot : MonoBehaviour
 {
     public LLMCharacter llmCharacter;
     public LLM llmUnity;
 
-    private void Start()
+    public static AIBot Instance;
+
+    private void Awake()
     {
-        Game();
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void GenerateCommentary(string boardStateBefore, string boardStateAfter, string turnNumber)
+    {
+        Debug.Log("Message recieved! Processing!");
+        string message = $"{turnNumber}'s turn: The hnefatafl board changed from:\n{boardStateBefore}\nto:\n{boardStateAfter}.\n" +
+                         $"Comment as three different players analyzing this move, including strategic thoughts and possible next steps.";
+        Debug.Log("Message: " + message);
+        _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
     }
 
     void HandleReply(string reply)
     {
-        Debug.Log(reply);
-    }
-
-    void Game()
-    {
-        string message = "Player made a risky move to take one of the opponents pieces, reply as 3 peoples possible comments";
-        _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
+        Debug.Log($"AI Commentary:\n{reply}");
     }
 
     void ReplyCompleted()
     {
-        Debug.Log("The AI replied");
+        Debug.Log("The AI replied.");
     }
 }

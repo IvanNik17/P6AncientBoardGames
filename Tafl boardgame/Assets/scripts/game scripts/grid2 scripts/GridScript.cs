@@ -60,7 +60,7 @@ public class GridScript : MonoBehaviour
             Vector3 position = new Vector3(x_position * gridspacesize, transform.position.y + 0.1f,
                 y_position * gridspacesize);
             GameObject gamePiece = Instantiate(Prefab, position, Quaternion.identity);
-            gamePiece.gameObject.name = Prefab.ToString() + "(x" + x_position + ", Y" + y_position + ")";
+            gamePiece.gameObject.name = Prefab.name + "(x" + x_position + ", Y" + y_position + ")";
             //gamePiece.transform.parent = PiecesParent;
             gameGrid[x_position,y_position].GetComponent<GridCell>().SetObjectInThisSpace(gamePiece);
             GameManager.Instance.PieceList.Add(new TaflPiece(gamePiece, type, gamePiece.gameObject.name,x_position,y_position));

@@ -19,13 +19,13 @@ public class SpawnPieces : MonoBehaviour
   {
     foreach (var Spawn in SpawnList)
     {
-      GameObject selectedPiece = GetPeiceByType(Spawn.pieceType);
+      GameObject selectedPiece = GetPieceByType(Spawn.pieceType);
       GameManager.Instance.gridScript.PlaceGamePiece(Spawn.x-1,Spawn.y-1,selectedPiece, Spawn.pieceType.ToString());
     }
   }
 
 
-  private GameObject GetPeiceByType(Spawn.PieceType type)
+  private GameObject GetPieceByType(Spawn.PieceType type)
   {
     switch (type)
     {
