@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using Unity.Mathematics;
 using UnityEngine;
 using static TMPro.TextMeshPro;
 
@@ -10,6 +11,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject BlackwinScreen, WhitewinScreen;
     [SerializeField] private TextMeshProUGUI TurnText;
     [SerializeField] private Image  TurnColour;
+    [SerializeField] private GameObject dialogPrefab;
+    [SerializeField] private GameObject Canvas;
     private void Start()
     {
         Debug.Log("Checking for gamemanager");
@@ -59,5 +62,20 @@ public class UIManager : MonoBehaviour
     {
         TurnText.text = Text;
         TurnColour.color = color;
+    }
+
+    public void SpawnAiTextBubbles(string name, string dialog, float positionX, float positionY)
+    {
+        // Instantiate inside the Canvas (as a child)
+        GameObject newDialogueBubble = Instantiate(dialogPrefab, Canvas.transform);
+        // Get the RectTransform component
+        RectTransform rectTransform = newDialogueBubble.GetComponent<RectTransform>();
+
+        // Set the anchored position (local position in UI space)
+        rectTransform.anchoredPosition = new Vector2(positionX, positionY);
+        
+        
+        newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = name;
+        newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
     }
 }

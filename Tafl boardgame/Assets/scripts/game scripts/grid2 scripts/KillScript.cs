@@ -85,6 +85,7 @@ public class KillScript : MonoBehaviour
                            KillScript oppositeKillScript = oppositePiece.GetComponent<KillScript>();
                            if (oppositeKillScript.pieceTeam == pieceTeam)
                            {
+                              GameManager.Instance.RegisterKill(adjacentPiece, x, y);
                               removePiece(adjacentPiece);
                               Destroy(adjacentPiece);
                            }

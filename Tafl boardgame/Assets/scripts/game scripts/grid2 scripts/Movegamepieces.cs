@@ -68,15 +68,9 @@ public class Movegamepieces : MonoBehaviour
                         PreviousCell.objectinThisGridSpace = null;
                         InterActionPiece = null;
                         GameManager.Instance.ChangeTurn();
-
-
                     }
                 }
-                  
             }
-            
-         
-         
         }
     }
 
@@ -95,6 +89,7 @@ public class Movegamepieces : MonoBehaviour
         {
             if (GamePiece.Piece == piece)
             {
+                GameManager.Instance.RegisterMove(GamePiece, GamePiece.X, GamePiece.Y, newPos.x, newPos.y);
                 GamePiece.X = newPos.x;
                 GamePiece.Y = newPos.y;
                 break;

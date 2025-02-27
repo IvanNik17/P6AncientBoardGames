@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7879678386970560623}
   - component: {fileID: 4906492565070355892}
   - component: {fileID: 4509905893514471241}
+  - component: {fileID: 1882026690703971716}
   m_Layer: 5
   m_Name: Speechbubble
   m_TagString: Untagged
@@ -34,9 +35,9 @@ RectTransform:
   - {fileID: 1760070422872710738}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 200, y: 0}
   m_SizeDelta: {x: 1780, y: 561}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4906492565070355892
@@ -74,6 +75,23 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
+--- !u!114 &1882026690703971716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5513249648705433037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476b5e83549da3944b9f0140f7b9289f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _name: {fileID: 5073156643210143841}
+  _dialogue: {fileID: 2801953767660969435}
+  _image: {fileID: 4509905893514471241}
+  _fadeSpeed: 0.5
+  _timer: 10
 --- !u!1 &5622439518730393580
 GameObject:
   m_ObjectHideFlags: 0
@@ -204,7 +222,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -1.5218658, y: 278.95154, z: 634.92896, w: 0}
+  m_margin: {x: -1.5218658, y: 278.95154, z: 5.748657, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -222,7 +240,7 @@ GameObject:
   - component: {fileID: 1444636810080294565}
   - component: {fileID: 2801953767660969435}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: Dialogue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -302,14 +320,14 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 76
+  m_fontSize: 72
   m_fontSizeBase: 76
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -340,7 +358,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -1.5218658, y: 0, z: -16.122437, w: 0}
+  m_margin: {x: 47.9, y: 17.6, z: 55.73, w: 29.85}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0

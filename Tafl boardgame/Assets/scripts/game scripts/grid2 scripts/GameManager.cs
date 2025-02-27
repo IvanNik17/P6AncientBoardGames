@@ -43,6 +43,9 @@ public class GameManager : MonoBehaviour
     private int turnCount = 0;
     public List<TaflPiece> PieceList= new List<TaflPiece>();
     public bool UseLLM = false;
+    public bool pieceKilledThisTurn = false;
+    private string moveDescription;
+    private string killDescription;
     
     public event Action<GameState> OnGameStateChanged;
     
@@ -120,8 +123,6 @@ public class GameManager : MonoBehaviour
     
     public void ChangeTurn()
     {
-        string boardStateBefore = GetBoardStateAsString();
-        
         switch (GameState)
         {
             case GameState.Player1Turn:
@@ -134,19 +135,22 @@ public class GameManager : MonoBehaviour
         }
 
         turnCount++;
-        
-        // Board state AFTER the move
-        string boardStateAfter = GetBoardStateAsString();
-
-        string turnColor = "Black";
-
-        turnColor = turnCount % 2 == 0 ? "White" : "Black";
-        
+        Debug.Log(pieceKilledThisTurn.ToString());
+        string turnColor = turnCount % 2 == 0 ? "White" : "Black";
         // Trigger AI commentary
         if (AIBot.Instance != null && UseLLM)
         {
-            AIBot.Instance.GenerateCommentary(boardStateBefore, boardStateAfter, turnColor);
+            if (pieceKilledThisTurn)
+            {
+                AIBot.Instance.GenerateCommentary(moveDescription, turnColor, killDescription);
+            }
+            else
+            {
+                AIBot.Instance.GenerateCommentary(moveDescription, turnColor);
+            }
         }
+
+        pieceKilledThisTurn = false;
     }
     
     public string GetBoardStateAsString()
@@ -156,7 +160,18 @@ public class GameManager : MonoBehaviour
             .ThenBy(piece => piece.X)
             .Select(piece => piece.ToString()));
     }
-    
+
+    public void RegisterMove(TaflPiece movedPiece, int oldX, int oldY, int newX, int newY)
+    {
+        moveDescription = $"{movedPiece} moved from ({oldX},{oldY}) to ({newX},{newY})";
+    }
+
+    public void RegisterKill(GameObject killedPiece, int positionX, int positionY)
+    {
+        pieceKilledThisTurn = true;
+        TaflPiece killedTaflPiece = PieceList.Find(GamePiece => GamePiece.Piece == killedPiece);  
+        killDescription = $" killing {killedTaflPiece} on position ({positionX},{positionY}))";
+    }
 }
 
 

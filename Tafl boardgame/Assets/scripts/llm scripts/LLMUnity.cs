@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using LLMUnity;
 
@@ -5,6 +8,8 @@ public class AIBot : MonoBehaviour
 {
     public LLMCharacter llmCharacter;
     public LLM llmUnity;
+    public string AiResponse;
+    [SerializeField] private UIManager _uiManager;
 
     public static AIBot Instance;
 
@@ -20,11 +25,10 @@ public class AIBot : MonoBehaviour
         }
     }
 
-    public void GenerateCommentary(string boardStateBefore, string boardStateAfter, string turnNumber)
+    public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
     {
         Debug.Log("Message recieved! Processing!");
-        string message = $"{turnNumber}'s turn: The hnefatafl board changed from:\n{boardStateBefore}\nto:\n{boardStateAfter}.\n" +
-                         $"Comment as three different players analyzing this move, including strategic thoughts and possible next steps.";
+        string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as 3 different people with different opinions.";
         Debug.Log("Message: " + message);
         _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
     }
@@ -32,10 +36,40 @@ public class AIBot : MonoBehaviour
     void HandleReply(string reply)
     {
         Debug.Log($"AI Commentary:\n{reply}");
+        AiResponse = reply;
     }
 
     void ReplyCompleted()
     {
         Debug.Log("The AI replied.");
+        Dictionary<string, string> responses = ParseResponses(AiResponse);
+        int dialogueCount = 0;
+
+        foreach (var response in responses)
+        {
+            int positionY = 360 - dialogueCount * 150;
+            _uiManager.SpawnAiTextBubbles(response.Key, response.Value, 200, positionY);
+            dialogueCount++;
+        }
+    }
+
+    static Dictionary<string, string> ParseResponses(string text)
+    {
+        Dictionary<string, string> parsedResponses = new Dictionary<string, string>();
+        
+        // Regular expression to match "Name: Message"
+
+        string pattern = @"(\w+):\s(.+?)(?=\n\w+:|$)";
+
+        MatchCollection matches = Regex.Matches(text, pattern, RegexOptions.Singleline);
+
+        foreach (Match match in matches)
+        {
+            string name = match.Groups[1].Value;
+            string message = match.Groups[2].Value.Trim();
+
+            parsedResponses[name] = message;
+        }
+        return parsedResponses;
     }
 }
