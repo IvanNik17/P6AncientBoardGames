@@ -91,7 +91,7 @@ MonoBehaviour:
   _dialogue: {fileID: 2801953767660969435}
   _image: {fileID: 4509905893514471241}
   _fadeSpeed: 0.5
-  _timer: 10
+  _timer: 100
 --- !u!1 &5622439518730393580
 GameObject:
   m_ObjectHideFlags: 0
