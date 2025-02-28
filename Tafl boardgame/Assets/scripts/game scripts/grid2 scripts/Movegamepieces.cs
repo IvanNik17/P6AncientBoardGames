@@ -131,8 +131,21 @@ public class Movegamepieces : MonoBehaviour
             GameObject targetTile = gridScript.gameGrid[x, y];
             if(!targetTile.GetComponent<GridCell>().Walkable())
                 break;
-            if(!InterActionPiece.GetComponent<KillScript>().IsKing && targetTile.GetComponent<GridCell>().isKingOnly)
-                break;
+            if (!InterActionPiece.GetComponent<KillScript>().IsKing && targetTile.GetComponent<GridCell>().isKingOnly)
+            {
+                x += XDir;
+                y += YDir;
+                if (x>= 0 && x < 11 && y >= 0 && y < 11)
+                {
+                    targetTile = gridScript.gameGrid[x, y];
+                }
+                else
+                {
+                    break;
+                }
+            }
+            
+            
             targetTile.GetComponent<GridCell>().set_move_highlight();
             MoveRange.Add(targetTile);
             x += XDir;

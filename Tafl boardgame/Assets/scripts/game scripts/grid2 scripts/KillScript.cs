@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class KillScript : MonoBehaviour
@@ -6,47 +7,16 @@ public class KillScript : MonoBehaviour
 
    public bool IsKing = false;
    
-   
-   
+   private List<GameObject> shieldList=new List<GameObject>();
+   private List<GameObject> FlankingList= new List<GameObject>();
    public GameManager.Team pieceTeam;
 
-   
+    
    
    [SerializeField]private GridCell currentCell;
 
 
-   /*public void CheckForValidKill()
-   {
-      currentCell=GetComponentInParent<GridCell>();
-      Vector2Int pos = currentCell.GetPosition();
-      int[][] directions =
-      {
-        new []{ 1, 0 }, new []{ -1, 0 }, new []{ 0, 1 }, new []{ 0, -1 }
-      };
-
-      //Debug.Log("this piece is checking if it can kill something");
-      foreach (var dir in directions)
-      {
-         int x = pos.x + dir[0];
-         int y = pos.y + dir[1];
-         GameObject adjacentPiece = GridScript.instance.GetPieceAt(x, y);
-         if (adjacentPiece != null)
-         {
-            if (adjacentPiece.GetComponent<KillScript>().pieceTeam!=pieceTeam)
-            {
-               KillScript killScript = adjacentPiece.GetComponent<KillScript>();
-               if (killScript != null)
-               {
-                  //Debug.Log("This piece is part of the "+ killScript.pieceTeam + " team");
-                  killScript.KillCheck();
-               
-               }
-            }
-       
-         }
-      }
-
-   }*/
+  
    
    public void KillCheck()
    {
@@ -89,6 +59,11 @@ public class KillScript : MonoBehaviour
                               removePiece(adjacentPiece);
                               Destroy(adjacentPiece);
                            }
+
+                           if (oppositeKillScript.pieceTeam!=pieceTeam)
+                           {
+                              shieldwall(adjacentPiece, oppositePiece);
+                           }
                         }
 
                         if (GridScript.instance.GetGridPosition(oppositeX, oppositeY).isKingOnly)
@@ -128,6 +103,10 @@ public class KillScript : MonoBehaviour
          int y = KingPos.y + dir[1];
          if (IsValidGridPos(x, y))
          {
+            if (GridScript.instance.GetGridPosition(x, y).isKingOnly)
+            {
+               BlackPiecesAroundKing++;
+            }
             GameObject adjacentPiece = GridScript.instance.GetPieceAt(x, y);
             if (adjacentPiece!=null)
             {
@@ -138,10 +117,7 @@ public class KillScript : MonoBehaviour
             }
          }
 
-         if (!IsValidGridPos(x,y))
-         {
-            BlackPiecesAroundKing++;
-         }
+       
 
       }
 
@@ -150,42 +126,78 @@ public class KillScript : MonoBehaviour
          GameManager.Instance.ChangeState(GameState.BlackWin);
       }
    }
-   
-   /*private bool CheckIfFlanked()
+
+
+   private void shieldwall(GameObject shieldWallPiece1, GameObject shieldWallPiece2)
    {
       currentCell = GetComponentInParent<GridCell>();
-      
       Vector2Int pos = currentCell.GetPosition();
-      return CheckPositions(pos, 1, 0) ||
-             CheckPositions(pos, 0, 1);
-   }*/
-   
-   /*private bool CheckPositions(Vector2Int startPos, int xDir, int yDir)
-   {
-      int x1 = startPos.x + xDir;
-      int y1 = startPos.y + yDir;
-      int x2 = startPos.x - xDir;
-      int y2 = startPos.y - yDir;
 
-      if (IsValidGridPos(x1, y1) && IsValidGridPos(x2, y2))
+      //List<GameObject> shieldList=new List<GameObject>();
+      shieldList.Clear();
+      FlankingList.Clear();
+      Vector2Int Cell1Pos = shieldWallPiece1.GetComponentInParent<GridCell>().GetPosition();
+      Vector2Int Cell2pos = shieldWallPiece2.GetComponentInParent<GridCell>().GetPosition();
+      if (GridScript.instance.isEdge(Cell1Pos.x, Cell1Pos.y) & GridScript.instance.isEdge(Cell2pos.x, Cell2pos.y))
       {
-         GameObject piece1 = GridScript.instance.GetPieceAt(x1, y1);
-         GameObject piece2 = GridScript.instance.GetPieceAt(x2, y2);
+         //shieldList.Add(shieldWallPiece1);
+         //shieldList.Add(shieldWallPiece2);
+         Vector2Int directions = Cell1Pos - Cell2pos;
+         //List<GameObject> FlankingList= new List<GameObject>();
+         
 
-         if (piece1 != null && piece2 != null)
+         int x = pos.x - directions.x;
+         int y = pos.y - directions.y;
+         while (IsValidGridPos(x,y))
          {
-            KillScript P1 = piece1.GetComponent<KillScript>();
-            KillScript P2 = piece2.GetComponent<KillScript>();
-
-            return (P1 != null && P2 != null && P1.pieceTeam != pieceTeam && P2.pieceTeam != pieceTeam);
+            GameObject piece = GridScript.instance.GetPieceAt(x, y);
+            if(piece==null)break;
+            KillScript pieceScript = piece.GetComponent<KillScript>();
+            if(pieceScript.pieceTeam==pieceTeam) break;
+            if(pieceScript.pieceTeam!=pieceTeam&pieceScript.IsKing) break;
+            
+            int[] modifiers = { -1, 1 };
+            foreach (int mod in modifiers)
+            {
+               GameObject flank = GridScript.instance.GetPieceAt(x + mod * directions.y, y + mod * directions.x);
+               if (flank != null && flank.GetComponent<KillScript>().pieceTeam == pieceTeam)
+               {
+                  FlankingList.Add(flank);
+               }
+            }
+            shieldList.Add(piece);
+            x -= directions.x;
+            y -= directions.y;
          }
-      }
 
-      return false;
-   }*/
-   
-   //this prevents the script from checking outside the grid when on the edge of 
-   //the grid
+         if (IsValidGridPos(x,y))
+         {
+            bool destroy = false;
+            GridCell OppositeCell = GridScript.instance.GetGridPosition(x, y);
+            GameObject ShieldFlank = GridScript.instance.GetPieceAt(x, y);
+            if (ShieldFlank != null)
+            { if (ShieldFlank.GetComponent<KillScript>().pieceTeam == pieceTeam) { destroy = true; } }
+            if (OppositeCell.isKingOnly) { destroy = true; }
+            if (destroy==true)
+            {
+               if (shieldList.Count==FlankingList.Count)
+               {
+                  foreach (var piece in shieldList)
+                  {
+                     Vector2Int cordinates=piece.GetComponentInParent<GridCell>().GetPosition();
+                     GameManager.Instance.RegisterKill(piece, cordinates.x, cordinates.y);
+                     removePiece(piece);
+                     Destroy(piece);
+                  }
+               }
+            }
+         }
+         
+      }
+    
+      
+   }
+  
    private bool IsValidGridPos(int x, int y)
    {
       return x>= 0 && x < 11 && y >= 0 && y < 11;

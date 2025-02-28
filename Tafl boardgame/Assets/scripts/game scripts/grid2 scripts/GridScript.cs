@@ -108,6 +108,11 @@ public class GridScript : MonoBehaviour
         }
     }
 
+    public bool isEdge(int x, int y)
+    {
+        return x == 0 || x == width - 1 || y == 0 || y == length - 1;
+    }
+
     public void RemoveBoard()
     {
         foreach (var tile in gameGrid)
