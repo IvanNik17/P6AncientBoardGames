@@ -138,7 +138,7 @@ public class GameManager : MonoBehaviour
         Debug.Log(pieceKilledThisTurn.ToString());
         string turnColor = turnCount % 2 == 0 ? "White" : "Black";
         // Trigger AI commentary
-        if (AIBot.Instance != null && UseLLM)
+        if (AIBot.Instance != null && UseLLM && turnCount % 4 == 0)
         {
             if (pieceKilledThisTurn)
             {
