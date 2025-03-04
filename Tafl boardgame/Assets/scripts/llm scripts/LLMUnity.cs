@@ -7,7 +7,6 @@ using LLMUnity;
 public class AIBot : MonoBehaviour
 {
     public LLMCharacter llmCharacter;
-    public LLM llmUnity;
     public string AiResponse;
     [SerializeField] private UIManager _uiManager;
 
@@ -23,6 +22,13 @@ public class AIBot : MonoBehaviour
         {
             Destroy(gameObject);
         }
+
+        _ =llmCharacter.Warmup(WarmupCompleted);
+    }
+
+    void WarmupCompleted()
+    {
+        print("AI Prompt initialized");
     }
 
     public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
@@ -58,7 +64,6 @@ public class AIBot : MonoBehaviour
         Dictionary<string, string> parsedResponses = new Dictionary<string, string>();
         
         // Regular expression to match "Name: Message"
-
         string pattern = @"(\w+):\s(.+?)(?=\n\w+:|$)";
 
         MatchCollection matches = Regex.Matches(text, pattern, RegexOptions.Singleline);

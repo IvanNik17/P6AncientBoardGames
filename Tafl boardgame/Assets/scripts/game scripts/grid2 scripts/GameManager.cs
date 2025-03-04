@@ -26,9 +26,9 @@ public class TaflPiece
     {
         // Shorten piece names
         string shortName;
-        if (name.ToLower().Contains("king")) shortName = "WK";
-        else if (type.ToLower() == "white") shortName = "W";
-        else shortName = "B";
+        if (name.ToLower().Contains("king")) shortName = "White King";
+        else if (type.ToLower() == "white") shortName = "White Warrior";
+        else shortName = "Black Warrior";
 
         return $"{shortName} at ({X},{Y})";
     }
@@ -88,10 +88,6 @@ public class GameManager : MonoBehaviour
                 break;
             case GameState.SpawnPieces:
                 spawnPieces.RunSpawn();
-                foreach (var TaflPece in PieceList)
-                {
-                    //Debug.Log(TaflPece.name+" Is in square (X"+TaflPece.X.ToString()+",Y"+TaflPece.Y.ToString()+")");
-                }
                 ChangeState(GameState.Player1Turn);
                 break;
             case GameState.Player1Turn:
@@ -138,7 +134,7 @@ public class GameManager : MonoBehaviour
         Debug.Log(pieceKilledThisTurn.ToString());
         string turnColor = turnCount % 2 == 0 ? "White" : "Black";
         // Trigger AI commentary
-        if (AIBot.Instance != null && UseLLM && turnCount % 4 == 0)
+        if (AIBot.Instance != null && UseLLM && turnCount % 3 == 0)
         {
             if (pieceKilledThisTurn)
             {
