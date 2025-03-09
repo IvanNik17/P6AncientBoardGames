@@ -13,6 +13,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Image  TurnColour;
     [SerializeField] private GameObject dialogPrefab;
     [SerializeField] private GameObject Canvas;
+    [SerializeField] private GameObject _loadingText;
     private void Start()
     {
         Debug.Log("Checking for gamemanager");
@@ -64,6 +65,11 @@ public class UIManager : MonoBehaviour
         TurnColour.color = color;
     }
 
+    public void ActivateLoadingText(bool activeState)
+    {
+        _loadingText.SetActive(activeState);
+    }
+
     public void SpawnAiTextBubbles(string name, string dialog, float positionX, float positionY)
     {
         // Instantiate inside the Canvas (as a child)
@@ -77,5 +83,6 @@ public class UIManager : MonoBehaviour
         
         newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = name;
         newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
+        
     }
 }

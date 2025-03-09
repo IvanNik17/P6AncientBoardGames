@@ -33,7 +33,7 @@ public class AIBot : MonoBehaviour
 
     public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
     {
-        Debug.Log("Message recieved! Processing!");
+        _uiManager.ActivateLoadingText(true);
         string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as 3 different people with different opinions.";
         Debug.Log("Message: " + message);
         _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
@@ -50,6 +50,7 @@ public class AIBot : MonoBehaviour
         Debug.Log("The AI replied.");
         Dictionary<string, string> responses = ParseResponses(AiResponse);
         int dialogueCount = 0;
+        _uiManager.ActivateLoadingText(false);
 
         foreach (var response in responses)
         {

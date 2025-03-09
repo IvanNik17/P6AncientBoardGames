@@ -12,7 +12,7 @@ public class FadingScript : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        _timer = 3;
+        
     }
 
     // Update is called once per frame
