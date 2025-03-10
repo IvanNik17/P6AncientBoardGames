@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using Unity.Mathematics;
 using UnityEngine;
@@ -14,6 +15,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject dialogPrefab;
     [SerializeField] private GameObject Canvas;
     [SerializeField] private GameObject _loadingText;
+    [SerializeField] private Transform TextBubbleLayout;
+    public List<GameObject> _textBubbles;
     private void Start()
     {
         Debug.Log("Checking for gamemanager");
@@ -70,19 +73,19 @@ public class UIManager : MonoBehaviour
         _loadingText.SetActive(activeState);
     }
 
-    public void SpawnAiTextBubbles(string name, string dialog, float positionX, float positionY)
+    public void SpawnAiTextBubbles(string spectatorName, string dialog, float positionX, float positionY, float interpolationTime)
     {
         // Instantiate inside the Canvas (as a child)
-        GameObject newDialogueBubble = Instantiate(dialogPrefab, Canvas.transform);
+        GameObject newDialogueBubble = Instantiate(dialogPrefab, TextBubbleLayout);
         // Get the RectTransform component
         RectTransform rectTransform = newDialogueBubble.GetComponent<RectTransform>();
 
         // Set the anchored position (local position in UI space)
-        rectTransform.anchoredPosition = new Vector2(positionX, positionY);
-        
-        
-        newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = name;
+        //rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(positionX, 200, interpolationTime), positionY - _textBubbles.Count * 150);
+
+        newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = spectatorName;
         newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
-        
+
+        _textBubbles.Add(newDialogueBubble);
     }
 }

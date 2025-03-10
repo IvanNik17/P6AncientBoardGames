@@ -7,12 +7,13 @@ public class FadingScript : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _name;
     [SerializeField] private TextMeshProUGUI _dialogue;
     [SerializeField] private RawImage _image;
+    private UIManager _uiManager;
     [SerializeField] private float _fadeSpeed = 1f;
     [SerializeField] private float _timer;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
-        
+        _uiManager = GameObject.Find("Canvas").GetComponent<UIManager>();
     }
 
     // Update is called once per frame

@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using LLMUnity;
+using Random = UnityEngine.Random;
 
 public class AIBot : MonoBehaviour
 {
     public LLMCharacter llmCharacter;
     public string AiResponse;
     [SerializeField] private UIManager _uiManager;
+    [SerializeField] private string[] _people;
 
     public static AIBot Instance;
 
@@ -34,7 +36,8 @@ public class AIBot : MonoBehaviour
     public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
     {
         _uiManager.ActivateLoadingText(true);
-        string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as 3 different people with different opinions.";
+        string nameOfSpeaker = _people[Random.Range(0, _people.Length)];
+        string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as {nameOfSpeaker}.";
         Debug.Log("Message: " + message);
         _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
     }
@@ -49,14 +52,11 @@ public class AIBot : MonoBehaviour
     {
         Debug.Log("The AI replied.");
         Dictionary<string, string> responses = ParseResponses(AiResponse);
-        int dialogueCount = 0;
         _uiManager.ActivateLoadingText(false);
 
         foreach (var response in responses)
         {
-            int positionY = 360 - dialogueCount * 150;
-            _uiManager.SpawnAiTextBubbles(response.Key, response.Value, 200, positionY);
-            dialogueCount++;
+            _uiManager.SpawnAiTextBubbles(response.Key, response.Value, -200, 360, 1);
         }
     }
 
