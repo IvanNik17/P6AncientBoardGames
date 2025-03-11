@@ -28,7 +28,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 12.613514, y: 1.8082654, z: 6.1858106}
-  m_LocalScale: {x: 0.8, y: 1, z: 0.8}
+  m_LocalScale: {x: 0.1, y: 0.15, z: 0.1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8190287562972022989}
@@ -69,6 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   IsKing: 0
   pieceTeam: 1
+  currentCell: {fileID: 0}
 --- !u!1 &8936964788231770465
 GameObject:
   m_ObjectHideFlags: 0
