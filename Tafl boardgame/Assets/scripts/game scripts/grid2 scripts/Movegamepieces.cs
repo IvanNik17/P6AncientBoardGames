@@ -59,7 +59,8 @@ public class Movegamepieces : MonoBehaviour
                     GameObject clickedObject = hit.collider.gameObject;
                     if (MoveRange.Contains(clickedObject))
                     {
-                        InterActionPiece.transform.position = clickedObject.transform.position;
+                        Vector3 modify = new Vector3(0, 0.1f, 0);
+                        InterActionPiece.transform.position = clickedObject.transform.position+modify;
                         RemoveHighlight();
                         //GridCell TargetCell = clickedObject.GetComponent<GridCell>();
                         UpdatePosition(InterActionPiece, TargetCell.GetPosition());
