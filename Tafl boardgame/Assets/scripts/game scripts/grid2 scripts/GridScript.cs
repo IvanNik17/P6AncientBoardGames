@@ -38,7 +38,7 @@ public class GridScript : MonoBehaviour
         {
             for (int x = 0; x < width; x++)
             {
-                gameGrid[x,y]=Instantiate(Tile, new Vector3(x * gridspacesize, transform.position.y, y * gridspacesize), Quaternion.identity);
+                gameGrid[x,y]=Instantiate(Tile, new Vector3(transform.position.x + x * gridspacesize, transform.position.y, transform.position.z + y * gridspacesize), Quaternion.identity);
                 gameGrid[x, y].GetComponent<GridCell>().setPosition(x, y);
                 gameGrid[x, y].transform.parent = transform;
                 gameGrid[x, y].gameObject.name = "grid space(x" + x.ToString() + ", Y" + y.ToString() + ")";
@@ -57,8 +57,8 @@ public class GridScript : MonoBehaviour
     {
         if (x_position >= 0 && x_position < 12 && y_position >= 0 && y_position < 12)
         {
-            Vector3 position = new Vector3(x_position * gridspacesize, transform.position.y + 0.1f,
-                y_position * gridspacesize);
+            Vector3 position = new Vector3(transform.position.x + x_position * gridspacesize, transform.position.y + 0.2f,
+                transform.position.z + y_position * gridspacesize);
             GameObject gamePiece = Instantiate(Prefab, position, Quaternion.identity);
             gamePiece.gameObject.name = Prefab.name + "(x" + x_position + ", Y" + y_position + ")";
             //gamePiece.transform.parent = PiecesParent;
