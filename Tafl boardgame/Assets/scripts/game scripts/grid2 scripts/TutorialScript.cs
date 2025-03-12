@@ -1,0 +1,90 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.UI;
+
+
+[Serializable]
+public class Tutorial
+{
+    public Sprite Tutorial_Image;
+    public string Tutorial_text;
+}
+
+public class TutorialScript : MonoBehaviour
+{
+    private int CurrentPage = 0;
+    public Image Tutorial_illustration;
+    [SerializeField] private TextMeshProUGUI Tutorial_TextMesh;
+    private bool TutorialOn = false;
+    [SerializeField] private List<Tutorial> TutorialPages = new List<Tutorial>();
+    [SerializeField] private GameObject PreviousPageButton;
+    [SerializeField] private GameObject NextPageButton;
+    [SerializeField] private GameObject TextBackground;
+    
+    private void Awake()
+    {
+        TutorialButton();
+    }
+
+    private void LoadPage()
+    {
+        Tutorial_illustration.sprite = TutorialPages[CurrentPage].Tutorial_Image;
+        Tutorial_TextMesh.text = TutorialPages[CurrentPage].Tutorial_text;
+    }
+
+    public void TutorialButton()
+    {
+        CurrentPage = 0;
+        if (!TutorialOn)
+        {
+            LoadPage();
+            PreviousPageButton.SetActive(false);
+            NextPageButton.SetActive(true);
+            Tutorial_illustration.gameObject.SetActive(true);
+            Tutorial_TextMesh.gameObject.SetActive(true);
+            TextBackground.gameObject.SetActive(true);
+            TutorialOn = true;
+        }
+        else
+        {
+            PreviousPageButton.SetActive(false);
+            NextPageButton.SetActive(false);
+            Tutorial_illustration.gameObject.SetActive(false);
+            Tutorial_TextMesh.gameObject.SetActive(false);
+            TextBackground.gameObject.SetActive(false);
+            TutorialOn = false;
+        }
+    }
+
+    public void NextPage()
+    {
+        if (CurrentPage == TutorialPages.Count - 1)
+        {
+            TutorialButton();
+        }
+
+        if (TutorialOn)
+        {
+            CurrentPage++;
+            PreviousPageButton.SetActive(true);
+            LoadPage();
+        }
+        
+    }
+
+    public void PreviousPage()
+    {
+        CurrentPage--;
+        if (CurrentPage == 0)
+        {
+            PreviousPageButton.gameObject.SetActive(false);
+        }
+        LoadPage();
+    } 
+    
+    
+
+}

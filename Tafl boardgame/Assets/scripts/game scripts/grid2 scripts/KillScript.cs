@@ -68,8 +68,13 @@ public class KillScript : MonoBehaviour
 
                         if (GridScript.instance.GetGridPosition(oppositeX, oppositeY).isKingOnly)
                         {
-                           removePiece(adjacentPiece);
-                           Destroy(adjacentPiece);
+                           if (pieceTeam == GameManager.Team.White || GridScript.instance
+                                  .GetGridPosition(oppositeX, oppositeY).objectinThisGridSpace == null)
+                           {
+                              removePiece(adjacentPiece);
+                              Destroy(adjacentPiece);
+                           }
+                           
                         }
                      }
                      //if(IsKing){}
