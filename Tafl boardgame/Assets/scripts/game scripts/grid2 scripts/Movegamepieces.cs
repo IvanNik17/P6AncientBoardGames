@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -41,13 +43,13 @@ public class Movegamepieces : MonoBehaviour
                 //Debug.Log(hit.collider.gameObject.name);
                 if (TargetCell.objectinThisGridSpace != null)
                 {
-                    InterActionPiece = TargetCell.objectinThisGridSpace.gameObject;
-                    if (InterActionPiece.GetComponent<KillScript>().pieceTeam == GameManager.Instance.CurrentTurn)
+                    if (TargetCell.objectinThisGridSpace.GetComponent<KillScript>().pieceTeam == GameManager.Instance.CurrentTurn)
                     {
+                        InterActionPiece = TargetCell.objectinThisGridSpace.gameObject;
                         HighlightMoveRange();
-                        //Debug.Log(TargetCell.objectinThisGridSpace.name);
                         PreviousCell = TargetCell;
                     }
+                    
                     else
                     {
                         InteractAction = null;
@@ -60,7 +62,10 @@ public class Movegamepieces : MonoBehaviour
                     if (MoveRange.Contains(clickedObject))
                     {
                         Vector3 modify = new Vector3(0, 0.2f, 0);
-                        InterActionPiece.transform.position = clickedObject.transform.position+modify;
+                        //InterActionPiece.transform.position = clickedObject.transform.position+modify;
+
+                        StartCoroutine(MoveGamePieceSmoothly(InterActionPiece, clickedObject.transform.position+modify, clickedObject));
+                        /*
                         RemoveHighlight();
                         //GridCell TargetCell = clickedObject.GetComponent<GridCell>();
                         UpdatePosition(InterActionPiece, TargetCell.GetPosition());
@@ -79,6 +84,7 @@ public class Movegamepieces : MonoBehaviour
                         PreviousCell.objectinThisGridSpace = null;
                         InterActionPiece = null;
                         GameManager.Instance.ChangeTurn();
+                        */
 
 
                     }
@@ -92,6 +98,57 @@ public class Movegamepieces : MonoBehaviour
     }
 
 
+    private void CompleteMove(GameObject piece, GameObject Target)
+    {
+        RemoveHighlight();
+        GridCell TargetCell = Target.GetComponent<GridCell>();
+        UpdatePosition(piece, TargetCell.GetPosition());
+        piece.transform.SetParent(TargetCell.transform);
+        TargetCell.objectinThisGridSpace = piece;
+        MoveRange.Clear();
+        KillScript PieceRefernce = piece.GetComponent<KillScript>();
+        PieceRefernce.KillCheck();
+
+        if (PieceRefernce.pieceTeam == GameManager.Team.Black)
+        {
+            //Debug.Log("checking encirclement");
+            //Debug.Log("Encirclement is " + CheckUnbrokenCircle());
+            if (CheckUnbrokenCircle())
+            {
+                GameManager.Instance.ChangeState(GameState.BlackWin);
+            }
+        }
+
+        CheckWhiteWin(TargetCell, PieceRefernce);
+        if (PieceRefernce.pieceTeam==GameManager.Team.White)
+        {
+            
+            if (Exitfort()==true)
+            { 
+                GameManager.Instance.ChangeState(GameState.WhiteWin);
+            }
+           
+           
+        }
+        PreviousCell.objectinThisGridSpace = null;
+        InterActionPiece = null;
+        GameManager.Instance.ChangeTurn();
+    }
+    private IEnumerator MoveGamePieceSmoothly(GameObject piece, Vector3 targetPosition, GameObject target)
+    {
+        Vector3 starPosition = piece.transform.position;
+        float elapsedTime = 0f;
+        float Duration = 0.5f;
+        while (elapsedTime<Duration)
+        {
+            piece.transform.position = Vector3.Lerp(starPosition, targetPosition, elapsedTime / Duration);
+            elapsedTime += Time.deltaTime;
+            yield return null;
+        }
+        piece.transform.position=targetPosition;
+        CompleteMove(piece, target);
+    } 
+    
     private void CheckWhiteWin(GridCell cell, KillScript team)
     {
         if (cell.isGoal && team.IsKing)
@@ -217,6 +274,87 @@ public class Movegamepieces : MonoBehaviour
         return true;
     }
 
+    private bool Exitfort()
+    {
+        GameObject king = null;
+        foreach (TaflPiece gamePiece in GameManager.Instance.PieceList)
+        {
+            if (gamePiece.type == "King")
+            {
+                king = gamePiece.Piece;
+                break;
+            }
+        }
+        GridCell kingCell = king.GetComponentInParent<GridCell>();
+        Vector2Int kingPosition = kingCell.GetPosition();
+        if (kingPosition.x != 0 && kingPosition.x != 10 && kingPosition.y != 0 && kingPosition.y != 10)
+        {
+            return false;
+        }
+
+        
+        List<GameObject> blackPieces = new List<GameObject>();
+        foreach (TaflPiece gamePiece in GameManager.Instance.PieceList)
+        {
+            if (gamePiece.Piece.GetComponent<KillScript>().pieceTeam == GameManager.Team.Black)
+            {
+                blackPieces.Add(gamePiece.Piece);
+            }
+        }
+
+        List<Vector2Int> kingmoves = new List<Vector2Int>();
+        checkDirection(kingPosition, 1, 0, false, 1);
+        checkDirection(kingPosition, -1, 0, false, 1);
+        checkDirection(kingPosition, 0, 1, false, 1);
+        checkDirection(kingPosition, 0, -1, false, 1);
+        
+        foreach (var tile in MoveRange)
+        {
+           kingmoves.Add(tile.GetComponent<GridCell>().GetPosition());
+        }
+
+        if (!kingmoves.Any())
+        { return false;}
+
+        
+        foreach (var blackPiece in blackPieces)
+        {
+            GridCell pieceCell = blackPiece.GetComponentInParent<GridCell>();
+            Vector2Int piecePosition = pieceCell.GetPosition();
+            
+            MoveRange.Clear();
+            MoveRange2.Clear();
+            MoveRange3.Clear();
+            
+            checkDirection(piecePosition, 1, 0, false, 1);
+            checkDirection(piecePosition, -1, 0, false, 1);
+            checkDirection(piecePosition, 0, 1, false, 1);
+            checkDirection(piecePosition, 0, -1, false, 1);
+
+            foreach (var move in MoveRange)
+            {
+                GridCell moveCell = move.GetComponent<GridCell>();
+                Vector2Int movePos = moveCell.GetPosition();
+                if (kingmoves.Contains(movePos))
+                    return false;
+                
+                checkDirection(piecePosition, 1, 0, false, 2);
+                checkDirection(piecePosition, -1, 0, false, 2);
+                checkDirection(piecePosition, 0, 1, false, 2);
+                checkDirection(piecePosition, 0, -1, false, 2);
+                foreach (var move2 in MoveRange2)
+                {
+                    GridCell moveCell2 = move.GetComponent<GridCell>();
+                    Vector2Int movePos2 = moveCell2.GetPosition();
+                    if (kingmoves.Contains(movePos2))
+                        return false;
+                }
+                        
+            }
+        }
+        return true;
+    }
+    
     private bool CanReachBoardEdge(GameObject piece)
     {
         GridCell currentCell = piece.GetComponentInParent<GridCell>();
