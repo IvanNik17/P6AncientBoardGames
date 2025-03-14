@@ -139,6 +139,8 @@ MonoBehaviour:
   highlight: {fileID: 76392536996666738}
   move_highligt: {fileID: 1205684205790447958}
   isKingOnly: 0
+  offset: 0.09090909
+  tileRenderer: {fileID: 6494835596369026693}
   isGoal: 0
   Is_corner: 0
   with_in_reach: 0
@@ -316,7 +318,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c5952f5c5ab59fd458950cb49049f4f0, type: 2}
+  - {fileID: 2100000, guid: 8f885203259043144b8b078e01ff3801, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -415,7 +417,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  - {fileID: 2100000, guid: 9db49dd9451c2f6409477a1e86786a37, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

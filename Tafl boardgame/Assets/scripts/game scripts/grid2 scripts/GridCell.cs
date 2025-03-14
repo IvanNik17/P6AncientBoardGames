@@ -8,7 +8,8 @@ public class GridCell : MonoBehaviour
     protected int posX;
     protected int posY;
     public bool isKingOnly;
-    
+    [SerializeField] private float offset;
+    [SerializeField] private Renderer tileRenderer;
 
     public bool isGoal = false;
     
@@ -46,6 +47,8 @@ public class GridCell : MonoBehaviour
     {
         posX = x;
         posY = y;
+        Vector2 TileOffset = new Vector2(offset*x, offset*y);
+        tileRenderer.material.mainTextureOffset = TileOffset;
     }
     
     public Vector2Int GetPosition()
