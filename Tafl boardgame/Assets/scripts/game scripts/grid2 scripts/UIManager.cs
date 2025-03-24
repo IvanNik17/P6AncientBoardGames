@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Seagull.Bar_02.SceneProps;
 using TMPro;
 using Unity.Mathematics;
 using UnityEngine;
@@ -16,7 +17,11 @@ public class UIManager : MonoBehaviour
     [SerializeField] private GameObject Canvas;
     [SerializeField] private GameObject _loadingText;
     [SerializeField] private Transform TextBubbleLayout;
+    [SerializeField] private Transform _cameraGameViewPosition;
+    [SerializeField] private GameObject _mainMenuUI;
+    [SerializeField] private GameObject _turnIndicator;
     public List<GameObject> _textBubbles;
+    [SerializeField] private List<GameObject> _lightSources;
     private void Start()
     {
         Debug.Log("Checking for gamemanager");
@@ -87,5 +92,25 @@ public class UIManager : MonoBehaviour
         newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
 
         _textBubbles.Add(newDialogueBubble);
+    }
+
+    public void StartGame()
+    {
+        var mainCameraTransform = Camera.main.transform;
+        mainCameraTransform.position = _cameraGameViewPosition.position;
+        mainCameraTransform.rotation = _cameraGameViewPosition.rotation;
+        
+        _mainMenuUI.SetActive(false);
+        _turnIndicator.SetActive(true);
+
+        foreach (var lightSource in _lightSources)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
     }
 }
