@@ -23,6 +23,8 @@ public class TutorialScript : MonoBehaviour
     [SerializeField] private GameObject PreviousPageButton;
     [SerializeField] private GameObject NextPageButton;
     [SerializeField] private GameObject TextBackground;
+    [SerializeField] private GameObject BackGround;
+    [SerializeField] private TextMeshProUGUI buttonRefernce;
     
     private void Awake()
     {
@@ -41,20 +43,24 @@ public class TutorialScript : MonoBehaviour
         if (!TutorialOn)
         {
             LoadPage();
+            buttonRefernce.text = "Close";
             PreviousPageButton.SetActive(false);
             NextPageButton.SetActive(true);
             Tutorial_illustration.gameObject.SetActive(true);
             Tutorial_TextMesh.gameObject.SetActive(true);
             TextBackground.gameObject.SetActive(true);
+            BackGround.gameObject.SetActive(true);
             TutorialOn = true;
         }
         else
         {
             PreviousPageButton.SetActive(false);
             NextPageButton.SetActive(false);
+            buttonRefernce.text = "Tutorial";
             Tutorial_illustration.gameObject.SetActive(false);
             Tutorial_TextMesh.gameObject.SetActive(false);
             TextBackground.gameObject.SetActive(false);
+            BackGround.gameObject.SetActive(false);
             TutorialOn = false;
         }
     }
