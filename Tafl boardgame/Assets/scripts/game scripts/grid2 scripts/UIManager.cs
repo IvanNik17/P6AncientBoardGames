@@ -7,20 +7,21 @@ using UnityEngine;
 using static TMPro.TextMeshPro;
 
 using UnityEngine.UI;
-public class UIManager : MonoBehaviour
+public class UiManager : MonoBehaviour
 {
 
-    [SerializeField] private GameObject BlackwinScreen, WhitewinScreen;
-    [SerializeField] private TextMeshProUGUI TurnText;
-    [SerializeField] private Image  TurnColour;
-    [SerializeField] private GameObject dialogPrefab;
-    [SerializeField] private GameObject Canvas;
+    [SerializeField] private GameObject _blackwinScreen, _whitewinScreen;
+    [SerializeField] private TextMeshProUGUI _turnText;
+    [SerializeField] private Image  _turnColour;
+    [SerializeField] private GameObject _dialogPrefab;
+    [SerializeField] private GameObject _canvas;
     [SerializeField] private GameObject _loadingText;
-    [SerializeField] private Transform TextBubbleLayout;
+    [SerializeField] private Transform _textBubbleLayout;
     [SerializeField] private Transform _cameraGameViewPosition;
-    [SerializeField] private GameObject _mainMenuUI;
+    [SerializeField] private GameObject _mainMenuUi;
     [SerializeField] private GameObject _turnIndicator;
-    public List<GameObject> _textBubbles;
+    [SerializeField] private GameObject _tutorialCanvas;
+    public List<GameObject> TextBubbles;
     [SerializeField] private List<GameObject> _lightSources;
     private void Start()
     {
@@ -45,32 +46,31 @@ public class UIManager : MonoBehaviour
         switch (newState)
         {
             case GameState.BoardRest:
-                BlackwinScreen.gameObject.SetActive(false);
-                WhitewinScreen.gameObject.SetActive(false);
+                _blackwinScreen.gameObject.SetActive(false);
+                _whitewinScreen.gameObject.SetActive(false);
                 break;
             
             case GameState.Player1Turn:
                 Debug.Log("Gamestate Black");
-                TurnUI("Current Turn: Black", Color.black);
+                TurnUi("Current Turn: Black");
                 break;
             case GameState.Player2Turn:
-                TurnUI("Current Turn: White", Color.white);
+                TurnUi("Current Turn: White");
                 Debug.Log("Gamestate White");
                 break;
             case GameState.BlackWin:
-                BlackwinScreen.gameObject.SetActive(true);
+                _blackwinScreen.gameObject.SetActive(true);
                 break;
             
             case GameState.WhiteWin:
-                WhitewinScreen.gameObject.SetActive(true);
+                _whitewinScreen.gameObject.SetActive(true);
                 break;
         }
     }
 
-    private void TurnUI(String Text, Color color)
+    private void TurnUi(String text)
     {
-        TurnText.text = Text;
-        TurnColour.color = color;
+        _turnText.text = text;
     }
 
     public void ActivateLoadingText(bool activeState)
@@ -78,20 +78,15 @@ public class UIManager : MonoBehaviour
         _loadingText.SetActive(activeState);
     }
 
-    public void SpawnAiTextBubbles(string spectatorName, string dialog, float positionX, float positionY, float interpolationTime)
+    public void SpawnAiTextBubbles(string spectatorName, string dialog)
     {
         // Instantiate inside the Canvas (as a child)
-        GameObject newDialogueBubble = Instantiate(dialogPrefab, TextBubbleLayout);
-        // Get the RectTransform component
-        RectTransform rectTransform = newDialogueBubble.GetComponent<RectTransform>();
-
-        // Set the anchored position (local position in UI space)
-        //rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(positionX, 200, interpolationTime), positionY - _textBubbles.Count * 150);
+        GameObject newDialogueBubble = Instantiate(_dialogPrefab, _textBubbleLayout);
 
         newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = spectatorName;
         newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
 
-        _textBubbles.Add(newDialogueBubble);
+        TextBubbles.Add(newDialogueBubble);
     }
 
     public void StartGame()
@@ -100,13 +95,15 @@ public class UIManager : MonoBehaviour
         mainCameraTransform.position = _cameraGameViewPosition.position;
         mainCameraTransform.rotation = _cameraGameViewPosition.rotation;
         
-        _mainMenuUI.SetActive(false);
+        _mainMenuUi.SetActive(false);
         _turnIndicator.SetActive(true);
 
         foreach (var lightSource in _lightSources)
         {
             gameObject.SetActive(false);
         }
+        _canvas.SetActive(true);
+        _tutorialCanvas.SetActive(true);
     }
 
     public void QuitGame()

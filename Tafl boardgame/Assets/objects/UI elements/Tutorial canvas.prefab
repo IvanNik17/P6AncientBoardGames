@@ -794,7 +794,8 @@ MonoBehaviour:
   PreviousPageButton: {fileID: 7321150242796352720}
   NextPageButton: {fileID: 4273793392328248044}
   TextBackground: {fileID: 6395926323575917092}
-  buttonRefernce: {fileID: 0}
+  BackGround: {fileID: 1174477294942680466}
+  buttonRefernce: {fileID: 6452752156381586401}
 --- !u!1 &7321150242796352720
 GameObject:
   m_ObjectHideFlags: 0

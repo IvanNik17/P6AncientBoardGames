@@ -9,7 +9,7 @@ public class AIBot : MonoBehaviour
 {
     public LLMCharacter llmCharacter;
     public string AiResponse;
-    [SerializeField] private UIManager _uiManager;
+    [SerializeField] private UiManager _uiManager;
     [SerializeField] private string[] _people;
 
     public static AIBot Instance;
@@ -56,7 +56,7 @@ public class AIBot : MonoBehaviour
 
         foreach (var response in responses)
         {
-            _uiManager.SpawnAiTextBubbles(response.Key, response.Value, -200, 360, 1);
+            _uiManager.SpawnAiTextBubbles(response.Key, response.Value);
         }
     }
 

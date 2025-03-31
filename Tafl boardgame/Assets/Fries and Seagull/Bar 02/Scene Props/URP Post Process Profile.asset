@@ -30,16 +30,16 @@ MonoBehaviour:
     m_Value: 0
   focusDistance:
     m_OverrideState: 1
-    m_Value: 16.69
+    m_Value: 15
   aperture:
     m_OverrideState: 1
-    m_Value: 7.3
+    m_Value: 2.8
   focalLength:
     m_OverrideState: 1
-    m_Value: 48
+    m_Value: 1
   bladeCount:
     m_OverrideState: 0
-    m_Value: 5
+    m_Value: 4
   bladeCurvature:
     m_OverrideState: 0
     m_Value: 1
@@ -58,10 +58,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 558a8e2b6826cf840aae193990ba9f2e, type: 3}
   m_Name: ShadowsMidtonesHighlights
   m_EditorClassIdentifier: 
-  active: 0
+  active: 1
   shadows:
-    m_OverrideState: 0
-    m_Value: {x: 0.93244773, y: 1, z: 0.80264866, w: 0}
+    m_OverrideState: 1
+    m_Value: {x: 1, y: 0.85559833, z: 0.85215473, w: -0.23064245}
   midtones:
     m_OverrideState: 0
     m_Value: {x: 0.9772009, y: 1, z: 0.9929947, w: 0}
@@ -115,16 +115,16 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 1.53
+    m_Value: 1
   intensity:
     m_OverrideState: 1
-    m_Value: 2.49
+    m_Value: 0.4
   scatter:
-    m_OverrideState: 0
-    m_Value: 0.45
+    m_OverrideState: 1
+    m_Value: 0.857
   clamp:
     m_OverrideState: 0
-    m_Value: 65472
+    m_Value: 65473.54
   tint:
     m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -158,8 +158,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   active: 0
   normalBias:
-    m_OverrideState: 0
-    m_Value: 0.05
+    m_OverrideState: 1
+    m_Value: 0.07
   viewBias:
     m_OverrideState: 0
     m_Value: 0.1
