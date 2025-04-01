@@ -8,14 +8,8 @@ public class OpenOrCloseMenu : MonoBehaviour
 
     public void toggle()
     {
-        if (uiElement.gameObject.activeSelf)
-        {
-            uiElement.gameObject.SetActive(false);
-        }
-        else
-        {
-            uiElement.SetActive(true);
-        }
+        uiElement.gameObject.SetActive(!uiElement.gameObject.activeSelf);
+       
     }
 
 }
