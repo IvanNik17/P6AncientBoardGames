@@ -9,7 +9,6 @@ public class OpenOrCloseMenu : MonoBehaviour
     public void toggle()
     {
         uiElement.gameObject.SetActive(!uiElement.gameObject.activeSelf);
-       
     }
 
 }
