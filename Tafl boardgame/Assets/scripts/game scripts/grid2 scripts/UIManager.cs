@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Seagull.Bar_02.SceneProps;
 using TMPro;
@@ -22,7 +23,14 @@ public class UiManager : MonoBehaviour
     [SerializeField] private GameObject _turnIndicator;
     [SerializeField] private GameObject _tutorialCanvas;
     public List<GameObject> TextBubbles;
+    [SerializeField] private Queue<FadingScript> writingQueue = new(); // Queue to manage bubbles in writing order
     [SerializeField] private List<GameObject> _lightSources;
+    public FadingScript TextBubbleToUpdate = null;
+    [SerializeField] private List<Portrait> _portraits;
+    [SerializeField] private Dictionary<string, Sprite> _characterPortraitsDictionary;
+    public bool DoneWriting;
+    private bool isWriting;
+
     private void Start()
     {
         Debug.Log("Checking for gamemanager");
@@ -30,6 +38,13 @@ public class UiManager : MonoBehaviour
         {
             GameManager.Instance.OnGameStateChanged += HandleGameStateChanged;
             Debug.Log("Game manger event set");
+        }
+
+        _characterPortraitsDictionary = new Dictionary<string, Sprite>();
+
+        foreach (var entry in _portraits)
+        {
+            _characterPortraitsDictionary[entry.characterName] = entry.portrait;
         }
     }
 
@@ -39,6 +54,12 @@ public class UiManager : MonoBehaviour
         {
             GameManager.Instance.OnGameStateChanged += HandleGameStateChanged;
         }
+    }
+    [Serializable]
+    public class Portrait
+    {
+        public string characterName;
+        public Sprite portrait;
     }
 
     private void HandleGameStateChanged(GameState newState)
@@ -68,6 +89,18 @@ public class UiManager : MonoBehaviour
         }
     }
 
+    private void SetPortrait(string characterName, FadingScript fadingScript)
+    {
+        if (_characterPortraitsDictionary.TryGetValue(characterName, out Sprite portrait))
+        {
+            fadingScript._characterImage.sprite = portrait;
+        }
+        else
+        {
+            Debug.LogWarning($"No portrait found for: {characterName}");
+        }
+    }
+
     private void TurnUi(String text)
     {
         _turnText.text = text;
@@ -78,15 +111,80 @@ public class UiManager : MonoBehaviour
         _loadingText.SetActive(activeState);
     }
 
-    public void SpawnAiTextBubbles(string spectatorName, string dialog)
+    public FadingScript SpawnAiTextBubbles(string spectatorName)
     {
         // Instantiate inside the Canvas (as a child)
         GameObject newDialogueBubble = Instantiate(_dialogPrefab, _textBubbleLayout);
-
-        newDialogueBubble.transform.Find("Name").GetComponent<TextMeshProUGUI>().text = spectatorName;
-        newDialogueBubble.transform.Find("Dialogue").GetComponent<TextMeshProUGUI>().text = dialog;
-
         TextBubbles.Add(newDialogueBubble);
+        FadingScript newFadingScript = newDialogueBubble.GetComponent<FadingScript>();
+
+        // Set up the dialogue bubble's properties
+        newFadingScript._name.text = spectatorName;
+        SetPortrait(spectatorName, newFadingScript);
+        
+        writingQueue.Enqueue(newFadingScript);
+
+        if (!isWriting)
+        {
+            isWriting = true;
+            StartCoroutine(WriteToBubble());
+        }
+
+        return newFadingScript;
+    }
+    
+    public void MoveToNextBubble()
+    {
+        // Find the next bubble in the list that is not completed yet
+        for (int i = 0; i < TextBubbles.Count; i++)
+        {
+            FadingScript fadingScript = TextBubbles[i].GetComponent<FadingScript>();
+
+            // If we find the next bubble that isn't completed
+            if (!fadingScript.WritingResponse)
+            {
+                // Set this as the current writing bubble
+                TextBubbleToUpdate = fadingScript;
+                break;
+            }
+        }
+    }
+
+    public void UpdateDialogText(string reply, FadingScript targetBubble)
+    {
+        if (targetBubble != null)
+        {
+            targetBubble._dialogue.text = reply;
+        }
+    }
+    
+    private IEnumerator WriteToBubble()
+    {
+        while (writingQueue.Count > 0)
+        {
+            FadingScript currentFadingScript = writingQueue.Dequeue(); // Use Dequeue here directly
+            currentFadingScript.WritingResponse = true;
+
+            Debug.Log("Waiting for AI to finish writing...");
+            yield return new WaitUntil(() => DoneWriting);
+
+            DoneWriting = false;
+
+            currentFadingScript.WritingResponse = false;
+
+            // Don't call MoveToNextBubble() — we're handling queue order directly here
+
+            if (writingQueue.Count > 0)
+                yield return new WaitForSeconds(1f);
+        }
+// Done with all bubbles
+        isWriting = false;
+    }
+
+    
+    public void RemoveFadedBubble(GameObject bubble)
+    {
+        TextBubbles.Remove(bubble);
     }
 
     public void StartGame()
@@ -100,7 +198,7 @@ public class UiManager : MonoBehaviour
 
         foreach (var lightSource in _lightSources)
         {
-            gameObject.SetActive(false);
+            lightSource.SetActive(false);
         }
         _canvas.SetActive(true);
         _tutorialCanvas.SetActive(true);

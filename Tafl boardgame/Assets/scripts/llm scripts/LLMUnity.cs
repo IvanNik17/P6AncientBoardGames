@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
@@ -35,31 +36,34 @@ public class AIBot : MonoBehaviour
 
     public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
     {
-        _uiManager.ActivateLoadingText(true);
         string nameOfSpeaker = _people[Random.Range(0, _people.Length)];
         string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as {nameOfSpeaker}.";
+
+        // Get the reference to the FadingScript created for this bubble
+        FadingScript targetBubble = _uiManager.SpawnAiTextBubbles(nameOfSpeaker);
+
         Debug.Log("Message: " + message);
-        _ = llmCharacter.Chat(message, HandleReply, ReplyCompleted);
+
+        // Closure captures the specific bubble
+        _ = llmCharacter.Chat(message, (string reply) =>
+        {
+            Debug.Log($"AI Commentary:\n{reply}");
+            _uiManager.UpdateDialogText(reply, targetBubble); // Pass specific bubble
+        }, ReplyCompleted);
     }
 
-    void HandleReply(string reply)
+    void HandleReply(string reply, FadingScript bubble)
     {
+        
         Debug.Log($"AI Commentary:\n{reply}");
-        AiResponse = reply;
+        _uiManager.UpdateDialogText(reply, bubble);
     }
 
     void ReplyCompleted()
     {
-        Debug.Log("The AI replied.");
-        Dictionary<string, string> responses = ParseResponses(AiResponse);
-        _uiManager.ActivateLoadingText(false);
-
-        foreach (var response in responses)
-        {
-            _uiManager.SpawnAiTextBubbles(response.Key, response.Value);
-        }
+        _uiManager.DoneWriting = true;
     }
-
+    
     static Dictionary<string, string> ParseResponses(string text)
     {
         Dictionary<string, string> parsedResponses = new Dictionary<string, string>();
