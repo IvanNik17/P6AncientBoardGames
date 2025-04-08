@@ -4,6 +4,7 @@ using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 
 [Serializable]
@@ -25,6 +26,7 @@ public class TutorialScript : MonoBehaviour
     [SerializeField] private GameObject TextBackground;
     [SerializeField] private GameObject BackGround;
     [SerializeField] private TextMeshProUGUI buttonRefernce;
+    [SerializeField] private AudioSource _pageFlip;
     
     private void Awake()
     {
@@ -39,6 +41,8 @@ public class TutorialScript : MonoBehaviour
 
     public void TutorialButton()
     {
+        _pageFlip.pitch = Random.Range(0.9f, 1.1f);
+        _pageFlip.Play();
         CurrentPage = 0;
         if (!TutorialOn)
         {
@@ -67,6 +71,8 @@ public class TutorialScript : MonoBehaviour
 
     public void NextPage()
     {
+        _pageFlip.pitch = Random.Range(0.9f, 1.1f);
+        _pageFlip.Play();
         if (CurrentPage == TutorialPages.Count - 1)
         {
             TutorialButton();
@@ -83,6 +89,8 @@ public class TutorialScript : MonoBehaviour
 
     public void PreviousPage()
     {
+        _pageFlip.pitch = Random.Range(0.9f, 1.1f);
+        _pageFlip.Play();
         CurrentPage--;
         if (CurrentPage == 0)
         {

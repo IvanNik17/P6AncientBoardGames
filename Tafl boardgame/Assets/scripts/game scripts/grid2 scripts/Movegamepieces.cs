@@ -136,9 +136,12 @@ public class Movegamepieces : MonoBehaviour
     }
     private IEnumerator MoveGamePieceSmoothly(GameObject piece, Vector3 targetPosition, GameObject target)
     {
+        var audioClip = piece.GetComponent<AudioSource>();
         Vector3 starPosition = piece.transform.position;
         float elapsedTime = 0f;
-        float Duration = 0.5f;
+        float Duration = audioClip.clip.length;
+        audioClip.pitch = Random.Range(0.6f, 0.8f);
+        audioClip.Play();
         while (elapsedTime<Duration)
         {
             piece.transform.position = Vector3.Lerp(starPosition, targetPosition, elapsedTime / Duration);

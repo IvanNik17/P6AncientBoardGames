@@ -37,7 +37,12 @@ public class AIBot : MonoBehaviour
     public void GenerateCommentary(string moveDescription, string turnColor, string killDescription = "")
     {
         string nameOfSpeaker = _people[Random.Range(0, _people.Length)];
-        string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Comment as {nameOfSpeaker}.";
+        string message = $"{turnColor}'s turn: {moveDescription}{killDescription}. Respond in character as {nameOfSpeaker} with a single block of spoken dialogue (multiple lines allowed). " +
+                         $"Do not include narration, do not include the speaker’s name, and do not include dialogue from any other character. Only write what {nameOfSpeaker} says.";
+
+
+
+
 
         // Get the reference to the FadingScript created for this bubble
         FadingScript targetBubble = _uiManager.SpawnAiTextBubbles(nameOfSpeaker);
