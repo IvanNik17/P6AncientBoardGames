@@ -97,13 +97,13 @@ public class GridScript : MonoBehaviour
     private void ChangeMaterial(int x, int y)
     {
         
-        Transform planeChild = gameGrid[x, y].transform.Find("Plane"); // Ensure "Plane" is the correct name
-        if (planeChild != null)
+        Transform QuadChild = gameGrid[x, y].transform.Find("Quad"); // Ensure "Plane" is the correct name
+        if (QuadChild != null)
         {
-            Renderer planeRenderer = planeChild.GetComponent<Renderer>();
-            if (planeRenderer != null && kingOnlyMaterial != null)
+            Renderer QuadRenderer = QuadChild.GetComponent<Renderer>();
+            if (QuadRenderer != null && kingOnlyMaterial != null)
             {
-                planeRenderer.material = kingOnlyMaterial;
+                QuadRenderer.material = kingOnlyMaterial;
             }
         }
     }
