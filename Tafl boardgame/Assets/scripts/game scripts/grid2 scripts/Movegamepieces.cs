@@ -180,6 +180,8 @@ public class Movegamepieces : MonoBehaviour
         {
             gameObject.GetComponent<GridCell>().unset_move_highlight();
         }
+
+       
     }
 
     private void HighlightMoveRange()
