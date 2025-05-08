@@ -8,13 +8,14 @@ public class Movegamepieces : MonoBehaviour
 {
     public InputAction InteractAction;
     [SerializeField] private GameObject InterActionPiece;
-    private List<GameObject> MoveRange = new List<GameObject>();
+    public List<GameObject> MoveRange = new List<GameObject>();
     private List<GameObject> MoveRange2 = new List<GameObject>();
     private List<GameObject> MoveRange3 = new List<GameObject>();
     public GridScript gridScript;
 
     GridCell PreviousCell = null;
 
+    
     private void OnEnable()
     {
         InteractAction = new InputAction(binding: "<Mouse>/leftButton");
@@ -178,7 +179,11 @@ public class Movegamepieces : MonoBehaviour
     {
         foreach (var gameObject in MoveRange)
         {
-            gameObject.GetComponent<GridCell>().unset_move_highlight();
+            if (gameObject != null)
+            {
+                gameObject.GetComponent<GridCell>().unset_move_highlight();
+            }
+            
         }
 
        
@@ -210,8 +215,7 @@ public class Movegamepieces : MonoBehaviour
         while (x >= 0 && x < 11 && y >= 0 && y < 11)
         {
             GameObject targetTile = gridScript.gameGrid[x, y];
-            if (!targetTile.GetComponent<GridCell>().Walkable())
-                break;
+
             if (!InterActionPiece.GetComponent<KillScript>().IsKing && targetTile.GetComponent<GridCell>().isKingOnly)
             {
                 x += XDir;
@@ -225,6 +229,8 @@ public class Movegamepieces : MonoBehaviour
                     break;
                 }
             }
+            if (!targetTile.GetComponent<GridCell>().Walkable())
+                break;
             if (highlight)
             {
                 targetTile.GetComponent<GridCell>().set_move_highlight();
@@ -296,6 +302,36 @@ public class Movegamepieces : MonoBehaviour
         {
             return false;
         }
+        
+        
+        Vector2Int[] directions = new Vector2Int[]
+        {
+            new Vector2Int(1, 0),
+            new Vector2Int(-1, 0),
+            new Vector2Int(0, 1),
+            new Vector2Int(0, -1)
+        };
+        
+        foreach (Vector2Int dir in directions)
+        {
+            int checkX = kingPosition.x + dir.x;
+            int checkY = kingPosition.y + dir.y;
+
+            
+            if (checkX < 0 || checkX > 10 || checkY < 0 || checkY > 10) continue;
+
+            GameObject adjacentTile = gridScript.gameGrid[checkX, checkY];
+            GridCell cell = adjacentTile.GetComponent<GridCell>();
+
+            if (cell.objectinThisGridSpace != null)
+            {
+                KillScript ks = cell.objectinThisGridSpace.GetComponent<KillScript>();
+                if (ks != null && ks.pieceTeam == GameManager.Team.Black)
+                {
+                    return false;
+                }
+            }
+        }
 
         
         List<GameObject> blackPieces = new List<GameObject>();
@@ -306,7 +342,9 @@ public class Movegamepieces : MonoBehaviour
                 blackPieces.Add(gamePiece.Piece);
             }
         }
+        
 
+        MoveRange.Clear();
         List<Vector2Int> kingmoves = new List<Vector2Int>();
         checkDirection(kingPosition, 1, 0, false, 1);
         checkDirection(kingPosition, -1, 0, false, 1);
@@ -318,8 +356,9 @@ public class Movegamepieces : MonoBehaviour
            kingmoves.Add(tile.GetComponent<GridCell>().GetPosition());
         }
 
-        if (!kingmoves.Any())
+        if (kingmoves.Count<=0)
         { return false;}
+
 
         
         foreach (var blackPiece in blackPieces)
@@ -356,7 +395,87 @@ public class Movegamepieces : MonoBehaviour
                 }
                         
             }
+
         }
+        
+        List<GameObject> supportingWhites = new List<GameObject>();
+        
+        foreach (var piece in GameManager.Instance.PieceList)
+        {
+            GameObject obj = piece.Piece;
+            if (obj.GetComponent<KillScript>().pieceTeam != GameManager.Team.White) continue;
+
+            GridCell cell = obj.GetComponentInParent<GridCell>();
+            Vector2Int pos = cell.GetPosition();
+
+            bool isAdjacentToKing = Mathf.Abs(pos.x - kingPosition.x) + Mathf.Abs(pos.y - kingPosition.y) == 1;
+            if (isAdjacentToKing)
+            {
+                supportingWhites.Add(obj);
+                continue;
+            }
+
+            MoveRange.Clear();
+            checkDirection(pos, 1, 0, false, 1);
+            checkDirection(pos, -1, 0, false, 1);
+            checkDirection(pos, 0, 1, false, 1);
+            checkDirection(pos, 0, -1, false, 1);
+
+            foreach (var tile in MoveRange)
+            {
+                Vector2Int tilePos = tile.GetComponent<GridCell>().GetPosition();
+                if (kingmoves.Contains(tilePos))
+                {
+                    supportingWhites.Add(obj);
+                    break;
+                }
+            }
+            
+        }
+        
+        foreach (var white in supportingWhites)
+        {
+            GridCell cell = white.GetComponentInParent<GridCell>();
+            Vector2Int pos = cell.GetPosition();
+            int exposedSides = 0;
+
+            foreach (var dir in directions)
+            {
+                int x = pos.x + dir.x;
+                int y = pos.y + dir.y;
+
+                if (x < 0 || x > 10 || y < 0 || y > 10) continue;
+
+                GridCell neighborCell = gridScript.gameGrid[x, y].GetComponent<GridCell>();
+
+                if (neighborCell.objectinThisGridSpace == null)
+                {
+                    foreach (var piece in GameManager.Instance.PieceList)
+                    {
+                        GameObject obj = piece.Piece;
+                        if (obj.GetComponent<KillScript>().pieceTeam != GameManager.Team.Black) continue;
+                        if (CanReachPosition(neighborCell. GetPosition(), obj))
+                        {
+                            exposedSides++;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    var ks = neighborCell.objectinThisGridSpace.GetComponent<KillScript>();
+                    if (ks != null && ks.pieceTeam == GameManager.Team.Black)
+                    {
+                        
+                        exposedSides++;
+                    }
+                }
+            }
+           
+            if (exposedSides >= 3)
+                return false; 
+        }
+        
         return true;
     }
     
@@ -411,6 +530,51 @@ public class Movegamepieces : MonoBehaviour
                     if (movePos2.x == 0 || movePos2.x == 10 || movePos2.y == 0 || movePos2.y == 10)
                         return true;
                 }
+            }
+        }
+
+        return false;
+    }
+    
+    //check if a piece can reach a specified position within 2 moves
+    private bool CanReachPosition(Vector2Int targetPos, GameObject piece)
+    {
+        GridCell currentCell = piece.GetComponentInParent<GridCell>();
+        if (currentCell == null) return false;
+
+        Vector2Int piecePosition = currentCell.GetPosition();
+
+        
+        MoveRange.Clear();
+
+       
+        checkDirection(piecePosition, 1, 0, false, 1);
+        checkDirection(piecePosition, -1, 0, false, 1);
+        checkDirection(piecePosition, 0, 1, false, 1);
+        checkDirection(piecePosition, 0, -1, false, 1);
+
+        foreach (var move in MoveRange)
+        {
+            GridCell moveCell = move.GetComponent<GridCell>();
+            Vector2Int movePos = moveCell.GetPosition();
+
+            if (movePos == targetPos)
+                return true;
+
+            
+            MoveRange2.Clear();
+            checkDirection(movePos, 1, 0, false, 2);
+            checkDirection(movePos, -1, 0, false, 2);
+            checkDirection(movePos, 0, 1, false, 2);
+            checkDirection(movePos, 0, -1, false, 2);
+
+            foreach (var secondMove in MoveRange2)
+            {
+                GridCell secondCell = secondMove.GetComponent<GridCell>();
+                Vector2Int secondPos = secondCell.GetPosition();
+
+                if (secondPos == targetPos)
+                    return true;
             }
         }
 
