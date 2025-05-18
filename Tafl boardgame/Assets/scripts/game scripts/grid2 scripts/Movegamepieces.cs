@@ -356,6 +356,8 @@ public class Movegamepieces : MonoBehaviour
            kingmoves.Add(tile.GetComponent<GridCell>().GetPosition());
         }
 
+
+
         if (kingmoves.Count<=0)
         { return false;}
 
@@ -382,10 +384,10 @@ public class Movegamepieces : MonoBehaviour
                 if (kingmoves.Contains(movePos))
                     return false;
                 
-                checkDirection(piecePosition, 1, 0, false, 2);
-                checkDirection(piecePosition, -1, 0, false, 2);
-                checkDirection(piecePosition, 0, 1, false, 2);
-                checkDirection(piecePosition, 0, -1, false, 2);
+                checkDirection(movePos, 1, 0, false, 2);
+                checkDirection(movePos, -1, 0, false, 2);
+                checkDirection(movePos, 0, 1, false, 2);
+                checkDirection(movePos, 0, -1, false, 2);
                 foreach (var move2 in MoveRange2)
                 {
                     GridCell moveCell2 = move.GetComponent<GridCell>();
