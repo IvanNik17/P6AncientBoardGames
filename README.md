@@ -7,6 +7,8 @@
 
 A 3D Unity adaptation of the ancient Scandinavian board game **Hnefatafl (Tafl)** featuring historically inspired game pieces, a medieval tavern setting, and **local LLM-powered AI spectator commentators** designed to investigate the effect of artificial spectators on player engagement.
 
+![3D Hnefatafl gameplay in the medieval tavern setting with Bjorn AI spectator commentary](docs/images/gameplay_commentary.png)
+
 > **Research Companion Repository**  
 > This repository contains the Unity prototype developed as part of the research project *"Investigating How AI Spectators Influence Player Engagement for the Ancient Boardgame Hnefatafl"* at the Department of Architecture, Design and Media Technology (Medialogy), Aalborg University, and serves as the code companion to the accompanying publication *(citation details below)*.
 
@@ -64,8 +66,6 @@ Every third turn, one of three tavern spectators is randomly selected to comment
 | **Bjorn** | <img src="Tafl%20boardgame/Assets/objects/UI%20elements/Bjorn.png" alt="Bjorn" width="72" /> | Strategic and analytical |
 | **Astrid** | <img src="Tafl%20boardgame/Assets/objects/UI%20elements/Astrid.png" alt="Astrid" width="72" /> | Skeptical and sarcastic |
 | **Leif** | <img src="Tafl%20boardgame/Assets/objects/UI%20elements/Leif.png" alt="Leif" width="72" /> | Enthusiastic but inexperienced |
-
-<!-- Optional: Add screenshots of the tavern board and in-game dialogue box here (e.g., docs/images/gameplay.png) -->
 
 
 
