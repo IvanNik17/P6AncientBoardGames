@@ -8,7 +8,7 @@
 A 3D Unity adaptation of the ancient Scandinavian board game **Hnefatafl (Tafl)** featuring historically inspired game pieces, a medieval tavern setting, and **local LLM-powered AI spectator commentators** designed to investigate the effect of artificial spectators on player engagement.
 
 > **Research Companion Repository**  
-> This repository contains the Unity prototype developed as part of the research project *"The Effect of AI Commentators on Player Engagement"* at the Department of Architecture, Design and Media Technology (Medialogy), Aalborg University, and serves as the code companion to the accompanying publication *(citation details below)*.
+> This repository contains the Unity prototype developed as part of the research project *"Investigating How AI Spectators Influence Player Engagement for the Ancient Boardgame Hnefatafl"* at the Department of Architecture, Design and Media Technology (Medialogy), Aalborg University, and serves as the code companion to the accompanying publication *(citation details below)*.
 
 ---
 
@@ -67,17 +67,7 @@ Every third turn, one of three tavern spectators is randomly selected to comment
 
 <!-- Optional: Add screenshots of the tavern board and in-game dialogue box here (e.g., docs/images/gameplay.png) -->
 
----
 
-## Evaluation & Key Findings
-
-The prototype was evaluated in a between-groups user study (**N = 20** university students, aged 20–30; 10 playing with AI commentary and 10 without, plus 1 pilot participant) using the **Game Engagement Questionnaire (GEQ)** (flow, immersion, absorption, presence), think-aloud observations, and post-game interviews:
-
-- **Quantitative Results**: Two-tailed Mann-Whitney U tests (both uncorrected and Bonferroni-corrected across all 18 GEQ items, α = 0.05) showed **no statistically significant difference** in engagement between the AI commentary and non-AI conditions.
-- **Qualitative Feedback**:
-  - Participants consistently praised the **cosy, immersive 3D visuals** and **intuitive controls**.
-  - Some participants found the AI commentators amusing or noted that commentary made them second-guess their moves, while others found the text-only responses easy to miss, occasionally repetitive, or out of sync with the board state due to the constraints of a small quantized local model.
-- **Future Directions**: Exploring larger or API-hosted LLMs, voice/TTS delivery instead of text-only bubbles, ambient tavern audio, and broader participant demographics.
 
 ---
 
